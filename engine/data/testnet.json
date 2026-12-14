@@ -87,6 +87,46 @@
       "text": "Stress input: HYPE marked 18 % higher. Equity falls under maintenance, the liquidator covers the $216.00 deficit and gets a claim on 0.6495 TSLA, relayed back with another 1-hour window.",
       "tx": "0xe861dfee612ad366f481e85a3941cb7dd78fcd49f2a0410a661db7e8478f3ee2",
       "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xe861dfee612ad366f481e85a3941cb7dd78fcd49f2a0410a661db7e8478f3ee2"
+    },
+    {
+      "desk": "lien",
+      "id": "l-execute",
+      "at": "2026-12-14T14:15:40.142Z",
+      "text": "LienBox hands 0.6495 TSLA to the liquidator and returns 0.3505 to the holder. Shares bridged: 0.",
+      "tx": "0x40c7b2e34819040bde9bb87fe7047abc3ade4ffd24982c51009b4e91114facbc",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0x40c7b2e34819040bde9bb87fe7047abc3ade4ffd24982c51009b4e91114facbc"
+    },
+    {
+      "desk": "weekend",
+      "id": "w-print",
+      "at": "2026-12-14T14:35:56.075Z",
+      "text": "The bell rings. A bonded reporter posts TSLA's real opening print, $361.00 (+3.39 % from Friday's $349.17 close). Anyone can challenge it for 30 minutes.",
+      "tx": "0xc8370130964d86b285bff9c90cdb5e8d1f64e8bf1ebfa702269889d7246c4887",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xc8370130964d86b285bff9c90cdb5e8d1f64e8bf1ebfa702269889d7246c4887"
+    },
+    {
+      "desk": "freeze",
+      "id": "f-auction",
+      "at": "2026-12-14T14:46:11.054Z",
+      "text": "Fifteen minutes after the real open, the mark is TSLA's live price, $367.23. The Dutch auction starts 2 % above it and decays toward a floor of mark - 1 %.",
+      "tx": "0xe8ff6b3d51a73b0c48ac7b3b494ede19282ab03c88b05fdede3f660a81ac29f3",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xe8ff6b3d51a73b0c48ac7b3b494ede19282ab03c88b05fdede3f660a81ac29f3"
+    },
+    {
+      "desk": "freeze",
+      "id": "f-buy",
+      "at": "2026-12-14T14:46:24.991Z",
+      "text": "A buyer takes the collateral for $374.56. The hedge closes at $-66.94 because the stress never came. The lender recovers $256.96 (debt plus the 5 % penalty), the borrower gets $50.66 back instead of a 2 a.m. fire sale, and bad debt is $0.00.",
+      "tx": "0xe21cde9c795e03bf65d75c5e7a03e2f4e2750458ebf9c070c342ec0c229226b7",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xe21cde9c795e03bf65d75c5e7a03e2f4e2750458ebf9c070c342ec0c229226b7"
+    },
+    {
+      "desk": "weekend",
+      "id": "w-settle",
+      "at": "2026-12-14T15:11:49.231Z",
+      "text": "No challenge, so the print is final. Settled: the buyer pays $5.90 (50 % of the gap, inside the 8 % collar) out of the locked margin. The TSLA delivered overnight never moves again.",
+      "tx": "0x7a63905484ae226ce4b001b7f184addf85a3631016acaedeef26087a9e52a34c",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0x7a63905484ae226ce4b001b7f184addf85a3631016acaedeef26087a9e52a34c"
     }
   ],
   "done": {
@@ -140,6 +180,28 @@
       "tx": "0xe861dfee612ad366f481e85a3941cb7dd78fcd49f2a0410a661db7e8478f3ee2",
       "posted": 1797254104,
       "shares": 0.6495403385170547
+    },
+    "l-execute": {
+      "at": "2026-12-14T14:15:40.142Z",
+      "tx": "0x40c7b2e34819040bde9bb87fe7047abc3ade4ffd24982c51009b4e91114facbc"
+    },
+    "w-print": {
+      "at": "2026-12-14T14:35:56.075Z",
+      "tx": "0xc8370130964d86b285bff9c90cdb5e8d1f64e8bf1ebfa702269889d7246c4887",
+      "p1": 361
+    },
+    "f-auction": {
+      "at": "2026-12-14T14:46:11.054Z",
+      "tx": "0xe8ff6b3d51a73b0c48ac7b3b494ede19282ab03c88b05fdede3f660a81ac29f3",
+      "mark": 367.23
+    },
+    "f-buy": {
+      "at": "2026-12-14T14:46:24.991Z",
+      "tx": "0xe21cde9c795e03bf65d75c5e7a03e2f4e2750458ebf9c070c342ec0c229226b7"
+    },
+    "w-settle": {
+      "at": "2026-12-14T15:11:49.231Z",
+      "tx": "0x7a63905484ae226ce4b001b7f184addf85a3631016acaedeef26087a9e52a34c"
     }
   },
   "addr": {
@@ -178,5 +240,5 @@
     "explorer": "https://explorer.testnet.chain.robinhood.com"
   },
   "session": 5,
-  "updated": "2026-12-14T14:10:32.595Z"
+  "updated": "2026-12-14T15:11:49.452Z"
 }

@@ -139,8 +139,9 @@ async function main() {
       const i = r.timestamp.findIndex((t) => t >= open0);
       const o = r.indicators.quote[0].open[i];
       if (i < 0 || !o) throw new Error("no opening print from Yahoo yet");
+      const p0w = F((await swap.trades(S.done["w-trade"].trade)).p0);
       const h = await tx(print.report(TSLA, today, E(o.toFixed(2))));
-      return { tx: h, data: { p1: o }, text: `The bell rings. A bonded reporter posts TSLA's real opening print, ${usd(o)} (${((o / fri - 1) * 100).toFixed(2)} % from Friday). Anyone can challenge it for 30 minutes.` };
+      return { tx: h, data: { p1: o }, text: `The bell rings. A bonded reporter posts TSLA's real opening print, ${usd(o)} (${(o / p0w - 1) * 100 >= 0 ? "+" : ""}${((o / p0w - 1) * 100).toFixed(2)} % from Friday's ${usd(p0w)} close). Anyone can challenge it for 30 minutes.` };
     }))) return;
     await step("weekend", "w-settle", async () => { const d = S.done["w-print"]; return (await now()) >= Date.parse(d.at) / 1000 + 31 * 60 ? true : "30-minute challenge window"; }, async () => {
       if (!(await print.reports(TSLA, today)).final_) await tx(print.finalize(TSLA, today));
