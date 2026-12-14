@@ -22,6 +22,13 @@ RSYNC=(rsync -az --human-readable --exclude .DS_Store)
 
 for f in "${FILES[@]}"; do [ -e "$f" ] || { echo "missing: $f" >&2; exit 1; }; done
 
+# ./deploy.sh --studio : update the owner panel (/studio, /api/token) and restart it. Its data and keys stay on the server.
+if [ "${1:-}" = "--studio" ]; then
+  rsync -az --exclude node_modules --exclude data studio/ "$HOST:/opt/noctave/studio/"
+  ssh "$HOST" "cd /opt/noctave/studio && npm ci --omit=dev --silent && systemctl restart noctave-studio && systemctl is-active noctave-studio"
+  exit 0
+fi
+
 if [ "${1:-}" = "--prune" ]; then
   echo "Files on the server that would be deleted:"
   "${RSYNC[@]}" --delete --dry-run --itemize-changes "${FILES[@]}" "$HOST:$REMOTE/" | grep '^\*deleting' || echo "  (none)"

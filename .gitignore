@@ -9,3 +9,6 @@ brand/raw/*.log
 .env.*
 *.log
 engine/data/testnet-loop.log
+konten-x/
+studio/node_modules/
+studio/data/
