@@ -1,0 +1,4 @@
+M="--model mflux-community/flux2-klein-4b-mflux-q4 --base-model flux2-klein-4b --steps 6"
+g(){ [ -f "$1.png" ] || mflux-generate-flux2 $M --seed $2 --width 1536 --height 704 --output "$1.png" --prompt "$3" ; }
+g day2 61 "Wide cinematic photograph of a grand neoclassical stock exchange building with six tall Corinthian columns and a carved pediment on a busy financial district street, bright midday sun, warm stone, blue sky, people in suits walking, yellow taxis, no text, no signs, no flags, no logos"
+g night2 62 "Wide cinematic photograph of a grand neoclassical stock exchange building with six tall Corinthian columns on an empty financial district street at night, the building is dark and closed, glowing green and red candlestick chart screens visible in the windows of the office towers around it, wet asphalt reflecting green light, deep blue night, no text, no signs, no logos"

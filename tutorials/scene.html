@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tutorial scene</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;400;500&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--vault:#0d1526;--ledger:#131d33;--ledger-2:#1a2747;--ivory:#ece6d6;--brass:#c2a26b;--brass-2:#d9bd86;--muted:#98a1b3;--dim:#838ca1;--line:rgba(236,230,214,.14);--line-2:rgba(236,230,214,.26);--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:var(--vault);color:var(--ivory);font:18px/1.5 "Barlow",sans-serif;-webkit-font-smoothing:antialiased}
+.cond{font-family:"Barlow Semi Condensed",sans-serif;text-transform:uppercase}
+.stage{position:absolute;inset:0}
+.grid{position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 45%,rgba(194,162,107,.07),transparent 70%)}
+header{position:absolute;left:48px;right:48px;top:34px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font-family:"Barlow Semi Condensed";font-weight:500;letter-spacing:.16em;font-size:20px;text-transform:uppercase}
+.brand img{width:30px;height:30px}
+.chips{display:flex;gap:10px}
+.chip{height:38px;padding:0 16px;display:flex;align-items:center;gap:9px;border:1px solid var(--line-2);font-size:15px;color:var(--muted);background:rgba(19,29,51,.8)}
+.chip b{color:var(--ivory);font-weight:500}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--brass)}
+.chip.open i{background:var(--ivory)}
+.title{position:absolute;left:48px;top:96px}
+.title small{display:block;font-size:15px;color:var(--brass);letter-spacing:.06em;margin-bottom:2px}
+.title h1{font-family:"Barlow Semi Condensed";font-weight:300;font-size:44px;line-height:1;text-transform:uppercase;letter-spacing:.01em}
+.node{position:absolute;width:210px;padding:16px 18px;background:var(--ledger);border:1px solid var(--line);transform:translate(-50%,-50%);transition:border-color .5s,box-shadow .5s,background .5s}
+.node small{display:block;font-size:12px;color:var(--dim);letter-spacing:.04em}
+.node b{display:block;font-family:"Barlow Semi Condensed";font-weight:400;font-size:24px;text-transform:uppercase;letter-spacing:.02em;line-height:1.1;margin:2px 0 6px}
+.node span{display:block;font-size:14px;color:var(--muted);min-height:21px;transition:color .4s}
+.node.hot{border-color:var(--brass);box-shadow:0 18px 40px -18px rgba(194,162,107,.45)}
+.node.hot span{color:var(--brass-2)}
+.node.chain::after{content:attr(data-chain);position:absolute;top:-11px;right:12px;font-size:11px;padding:1px 8px;background:var(--vault);border:1px solid var(--line-2);color:var(--dim)}
+svg.links{position:absolute;inset:0;pointer-events:none}
+svg.links line{stroke:rgba(194,162,107,.38);stroke-width:1.2;stroke-dasharray:4 6}
+.token{position:absolute;left:0;top:0;height:34px;padding:0 14px;display:flex;align-items:center;font-weight:600;font-size:15px;color:var(--vault);background:var(--brass);white-space:nowrap;transform:translate(-50%,-50%);opacity:0;box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
+.token.usd{background:var(--ivory)}
+.caption{position:absolute;left:48px;right:48px;bottom:40px;display:grid;grid-template-columns:86px 1fr;gap:22px;align-items:start;padding:20px 24px;background:rgba(19,29,51,.92);border:1px solid var(--line)}
+.caption .n{font-family:"Barlow Semi Condensed";font-weight:300;font-size:46px;line-height:1;color:var(--brass)}
+.caption p{font-size:21px;line-height:1.45;min-height:61px}
+.bar{position:absolute;left:0;bottom:0;height:3px;background:var(--brass);width:0}
+.stamp{position:absolute;right:70px;bottom:178px;font-family:"Barlow Semi Condensed";font-weight:500;font-size:40px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);border:2px solid var(--brass);padding:6px 22px;background:rgba(13,21,38,.85);transform:rotate(-7deg) scale(1.6);opacity:0;transition:opacity .25s,transform .5s var(--ease)}
+.stamp.on{opacity:1;transform:rotate(-7deg) scale(1)}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--vault);z-index:5;transition:opacity .7s}
+.card img{width:72px;height:72px;margin-bottom:22px}
+.card small{font-size:17px;color:var(--brass);letter-spacing:.08em;margin-bottom:8px}
+.card h2{font-family:"Barlow Semi Condensed";font-weight:300;font-size:72px;line-height:1;text-transform:uppercase;text-align:center}
+.card h2 em{font-style:normal;color:var(--brass)}
+.card p{margin-top:18px;font-size:20px;color:var(--muted);max-width:760px;text-align:center}
+.card.out{opacity:0}
+.timer{position:absolute;height:4px;background:var(--line-2);overflow:hidden}
+.timer i{display:block;height:100%;width:0;background:var(--brass);transition:width linear}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="grid"></div>
+  <header>
+    <div class="brand"><img src="../assets/logo-emblem.png" alt=""><span id="brand"></span></div>
+    <div class="chips"><div class="chip" id="mkt"><i></i><span>NYSE</span><b id="mktS">closed</b></div><div class="chip"><span>New York</span><b id="clock"></b></div></div>
+  </header>
+  <div class="title"><small id="tsub"></small><h1 id="tname"></h1></div>
+  <svg class="links" id="links" width="1280" height="720" viewBox="0 0 1280 720"></svg>
+  <div id="nodes"></div>
+  <div id="tokens"></div>
+  <div class="stamp" id="stamp"></div>
+  <div class="caption"><span class="n" id="cn">01</span><p id="ct"></p><div class="bar" id="bar"></div></div>
+  <div class="card" id="intro"><img src="../assets/logo-emblem.png" alt=""><small id="isub"></small><h2 id="ih"></h2><p id="ip"></p></div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search);
+const BRAND = Q.get("brand") || "Noctave";
+const D = Q.get("desk") || "weekend";
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* storyboards: every number comes from engine/data/demo.json */
+const S = {
+  weekend: {
+    name: "Weekend Swap", sub: "Desk I tutorial", hook: "Trade on Saturday, true up on <em>Monday</em>",
+    intro: "Swap a stock token while NYSE is closed. Monday's opening print settles part of the gap from margin both sides locked.",
+    nodes: { holder:[230,380,"Holder","Sells on Saturday",""], escrow:[640,470,"Escrow","Correction margin",""], buyer:[1050,380,"Buyer","Takes the other side",""], oracle:[640,250,"Print oracle","Bonded reporter",""] },
+    links: [["holder","escrow"],["buyer","escrow"],["oracle","escrow"],["holder","buyer"]],
+    steps: [
+      { clock:"Sat 11:00", open:false, text:"Saturday: NYSE is closed. The NVDA perp mark is $180.", set:{ oracle:"Perp mark $180" }, hot:["oracle"] },
+      { clock:"Sat 11:02", text:"A holder sells 50 sNVDA at $179.46 (the mark minus 0.30 %). Both sides lock $360 of correction margin: alpha 50 %, collar 8 %.",
+        moves:[["holder","buyer","50 sNVDA"],["buyer","holder","$8,973 USDG","usd"],["holder","escrow","$360","usd"],["buyer","escrow","$360","usd"]], set:{ escrow:"$720 locked" }, hot:["holder","buyer","escrow"] },
+      { clock:"Mon 09:30", open:true, text:"Monday: the opening print is $171, down 5 %. A bonded reporter posts it, and anyone has 30 minutes to challenge.", set:{ oracle:"Opening print $171" }, hot:["oracle"], timer:"oracle" },
+      { clock:"Mon 10:00", open:true, text:"Settled: the buyer gets $225 (50 % of the 5 % gap) plus their margin. The holder gets $135 back. The shares never move again.",
+        moves:[["escrow","buyer","$585","usd"],["escrow","holder","$135","usd"]], set:{ escrow:"Empty", buyer:"+$225 from the gap", holder:"Kept $8,973 + $135" }, hot:["buyer","holder"], stamp:"Settled" },
+    ] },
+  recall: {
+    name: "Recall Relay", sub: "Desk II tutorial", hook: "Recalls that don't close your <em>short</em>",
+    intro: "When a lender wants shares back, a capped rate auction finds a new lender before anyone is bought in.",
+    nodes: { short:[230,400,"Short seller","Borrows sNVDA",""], loan:[640,400,"RecallRelay","Loan and auction",""], a:[1050,290,"Lender A","Original lender",""], b:[1050,500,"Lender B","Standby lender",""] },
+    links: [["short","loan"],["a","loan"],["b","loan"]],
+    steps: [
+      { clock:"Tue 10:15", open:true, text:"A short seller borrows 20 sNVDA from Lender A at 4 % a year and posts $5,400 USDG, 150 % collateral.",
+        moves:[["a","short","20 sNVDA"],["short","loan","$5,400 USDG","usd"]], set:{ loan:"20 sNVDA at 4.00 %", a:"Lent 20 sNVDA" }, hot:["short","loan","a"] },
+      { clock:"Wed 11:00", open:true, text:"Lender A recalls. No forced buy-in: a rate auction runs to the next session close, with bids capped at 7.00 %.",
+        set:{ loan:"Auction, cap 7.00 %", a:"Recall requested" }, hot:["loan","a"], timer:"loan" },
+      { clock:"Wed 14:40", open:true, text:"Lender B, on standby, bids 5.20 %.", moves:[["b","loan","Bid 5.20 %"]], set:{ b:"Bid 5.20 %" }, hot:["b","loan"] },
+      { clock:"Wed 16:00", open:false, text:"One transaction: Lender A gets 20 sNVDA back, the loan moves to Lender B at 5.20 %, and the short stays open.",
+        moves:[["b","a","20 sNVDA"]], set:{ loan:"20 sNVDA at 5.20 %", a:"Repaid in full", b:"Now the lender", short:"Short still open" }, hot:["a","b","short"], stamp:"Short kept" },
+    ] },
+  freeze: {
+    name: "Freeze Lending", sub: "Desk III tutorial", hook: "No fire sales at <em>2 a.m.</em>",
+    intro: "If a loan breaks while NYSE is closed, the collateral is frozen and hedged, then sold after the next open with a price floor.",
+    nodes: { borrower:[210,390,"Borrower","Posts sNVDA",""], pool:[540,280,"Lending pool","Lends USDG",""], vault:[540,500,"FreezeVault","Holds collateral",""], perp:[900,280,"Elysium perp","Short hedge",""], auction:[1080,500,"Dutch auction","Open + 15 min",""] },
+    links: [["borrower","pool"],["borrower","vault"],["vault","perp"],["vault","auction"],["pool","vault"]],
+    steps: [
+      { clock:"Fri 15:00", open:true, text:"A borrower posts 100 sNVDA, worth $18,000, and borrows $12,600 USDG: 70 % loan to value.",
+        moves:[["borrower","vault","100 sNVDA"],["pool","borrower","$12,600 USDG","usd"]], set:{ vault:"100 sNVDA, $18,000", pool:"Owed $12,600" }, hot:["borrower","vault","pool"] },
+      { clock:"Sat 02:00", open:false, text:"Saturday 2 a.m.: the perp mark falls to $155 and health drops below 1. Nothing is dumped: the position freezes and a short hedge opens at $155. Frozen value $15,500.",
+        set:{ vault:"Frozen, V = $15,500", perp:"Short 100 at $155" }, hot:["vault","perp"] },
+      { clock:"Mon 09:45", open:true, text:"Monday it opens at $146. At open + 15 minutes the Dutch auction sells the collateral for $14,454, never under mark − 1 %. The hedge earns $900.",
+        moves:[["vault","auction","100 sNVDA"],["auction","vault","$14,454","usd"],["perp","vault","+$900","usd"]], set:{ auction:"Sold $14,454", perp:"Closed, +$900" }, hot:["auction","perp"], timer:"auction" },
+      { clock:"Mon 09:50", open:true, text:"The lender recovers $13,246.28, debt plus the 5 % penalty. The borrower gets $2,107.73 back. Bad debt: $0.",
+        moves:[["vault","pool","$13,246.28","usd"],["vault","borrower","$2,107.73","usd"]], set:{ pool:"Repaid in full", borrower:"+$2,107.73 back", vault:"Empty" }, hot:["pool","borrower"], stamp:"$0 bad debt" },
+    ] },
+  lien: {
+    name: "Lien Margin", sub: "Desk IV tutorial", hook: "Margin on Elysium, shares stay <em>home</em>",
+    intro: "Lock stock tokens on Robinhood Chain and trade perps on Elysium. Nothing is bridged; only a conditional claim crosses.",
+    nodes: { holder:[200,300,"Holder","Owns sNVDA","rh"], box:[200,500,"LienBox","Locks the shares","rh"], relay:[640,400,"Relayer","Bonded, 1 h window",""], engine:[1080,300,"Margin engine","Perp credit","ely"], liq:[1080,500,"Liquidator","Keeper","ely"] },
+    links: [["holder","box"],["box","relay"],["relay","engine"],["engine","liq"],["liq","relay"]],
+    steps: [
+      { clock:"Sat 09:00", open:false, text:"On Robinhood Chain a holder locks 20 sNVDA, worth $3,600, in LienBox. The shares never leave.",
+        moves:[["holder","box","20 sNVDA"]], set:{ box:"20 sNVDA locked" }, hot:["holder","box"] },
+      { clock:"Sat 10:00", open:false, text:"A bonded relayer reports the lock to Elysium. After the 1-hour dispute window the engine grants $2,700 of credit: a 25 % haircut.",
+        moves:[["relay","engine","Lock report"]], set:{ engine:"Credit $2,700", relay:"Window passed" }, hot:["relay","engine"], timer:"relay" },
+      { clock:"Sat 10:05", open:false, text:"The holder shorts 300 HYPE, $12,000, as a hedge, without selling a single share.", set:{ engine:"Short 300 HYPE" }, hot:["engine"] },
+      { clock:"Sun 18:30", open:false, text:"HYPE jumps 18 % and equity falls under maintenance. The liquidator closes the position, covers the $2,160 deficit and receives a seize claim for 12.60 sNVDA.",
+        moves:[["liq","engine","$2,160","usd"],["engine","liq","Claim 12.60 sNVDA"]], set:{ engine:"Position closed", liq:"Holds seize claim" }, hot:["engine","liq"] },
+      { clock:"Sun 19:30", open:false, text:"After the dispute window LienBox hands 12.60 sNVDA to the liquidator and returns 7.40 to the holder.",
+        moves:[["box","liq","12.60 sNVDA"],["box","holder","7.40 sNVDA"]], set:{ box:"Released", holder:"7.40 sNVDA back", liq:"+12.60 sNVDA" }, hot:["liq","holder"], stamp:"Shares bridged: 0" },
+    ] },
+};
+const st = S[D];
+$("#brand").textContent = BRAND; document.title = `${BRAND} ${st.name} tutorial`;
+$("#tname").textContent = st.name; $("#tsub").textContent = st.sub;
+$("#isub").textContent = `${BRAND}, ${st.sub}`; $("#ih").innerHTML = st.hook; $("#ip").textContent = st.intro;
+
+const P = {};
+for (const [id, [x, y, name, role, chain]] of Object.entries(st.nodes)){
+  P[id] = [x, y];
+  $("#nodes").insertAdjacentHTML("beforeend", `<div class="node${chain ? " chain" : ""}" ${chain ? `data-chain="${chain === "rh" ? "Robinhood Chain" : "Elysium"}"` : ""} id="n-${id}" style="left:${x}px;top:${y}px"><small>${role}</small><b>${name}</b><span></span></div>`);
+}
+$("#links").innerHTML = st.links.map(([a, b]) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join("");
+
+function setMarket(open){ $("#mkt").classList.toggle("open", !!open); $("#mktS").textContent = open ? "open" : "closed"; }
+function typeText(el, text, ms){ el.textContent = ""; const n = text.length; return new Promise((res) => { let i = 0; const t = setInterval(() => { i += 2; el.textContent = text.slice(0, i); if (i >= n){ clearInterval(t); res(); } }, ms / n * 2); }); }
+async function move([from, to, label, kind], delay){
+  await sleep(delay);
+  const t = document.createElement("div"); t.className = "token" + (kind ? " " + kind : ""); t.textContent = label;
+  const [x0, y0] = P[from], [x1, y1] = P[to];
+  t.style.transform = `translate(${x0}px,${y0}px) translate(-50%,-50%)`;
+  $("#tokens").appendChild(t);
+  const a = t.animate([
+    { transform:`translate(${x0}px,${y0}px) translate(-50%,-50%) scale(.6)`, opacity:0 },
+    { transform:`translate(${x0}px,${y0}px) translate(-50%,-50%) scale(1)`, opacity:1, offset:.15 },
+    { transform:`translate(${x1}px,${y1}px) translate(-50%,-50%) scale(1)`, opacity:1, offset:.85 },
+    { transform:`translate(${x1}px,${y1}px) translate(-50%,-50%) scale(.6)`, opacity:0 },
+  ], { duration:1700, easing:"cubic-bezier(.45,0,.25,1)", fill:"forwards" });
+  await a.finished; t.remove();
+}
+function startTimer(id){
+  const n = $(`#n-${id}`), r = n.getBoundingClientRect();
+  const tm = document.createElement("div"); tm.className = "timer"; tm.style.cssText = `left:${r.left}px;top:${r.bottom + 8}px;width:${r.width}px`;
+  tm.innerHTML = "<i></i>"; document.body.appendChild(tm);
+  requestAnimationFrame(() => { const i = tm.firstChild; i.style.transitionDuration = "3.2s"; i.style.width = "100%"; });
+  setTimeout(() => tm.remove(), 4200);
+}
+
+async function run(){
+  await document.fonts.ready; await sleep(400);
+  await sleep(2600); $("#intro").classList.add("out"); await sleep(600);
+  for (let i = 0; i < st.steps.length; i++){
+    const s = st.steps[i];
+    document.querySelectorAll(".node").forEach((n) => n.classList.remove("hot"));
+    $("#clock").textContent = s.clock; if ("open" in s) setMarket(s.open);
+    $("#cn").textContent = String(i + 1).padStart(2, "0");
+    const bar = $("#bar"); bar.style.transition = "none"; bar.style.width = "0";
+    const typing = typeText($("#ct"), s.text, 1400);
+    (s.hot || []).forEach((h) => $(`#n-${h}`).classList.add("hot"));
+    if (s.timer) startTimer(s.timer);
+    const moves = (s.moves || []).map((m, k) => move(m, 500 + k * 650));
+    await Promise.all([typing, ...moves]);
+    for (const [id, v] of Object.entries(s.set || {})) $(`#n-${id} span`).textContent = v;
+    const hold = Math.max(2600, s.text.length * 26);
+    requestAnimationFrame(() => { bar.style.transition = `width ${hold}ms linear`; bar.style.width = "100%"; });
+    if (s.stamp){ await sleep(400); $("#stamp").textContent = s.stamp; $("#stamp").classList.add("on"); }
+    await sleep(hold);
+  }
+  await sleep(600);
+  document.title = "DONE";
+}
+for (const [id] of Object.entries(st.nodes)) $(`#n-${id} span`).textContent = "";
+$("#clock").textContent = st.steps[0].clock; setMarket(st.steps[0].open);
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Deploy the Noctave static site to the VPS (served by nginx at https://noctave.org).
+#
+#   ./deploy.sh            upload changed files, keep anything already on the server
+#   ./deploy.sh --prune    also delete server files that no longer exist locally
+#                          (shows the list first and asks before deleting)
+#
+# Override the target with env vars: HOST=root@1.2.3.4 REMOTE=/var/www/noctave ./deploy.sh
+set -euo pipefail
+
+HOST="${HOST:-root@203.194.113.116}"
+REMOTE="${REMOTE:-/var/www/noctave}"
+DOMAIN="${DOMAIN:-noctave.org}"
+cd "$(dirname "$0")"
+
+# Only what the page serves. engine/, brand/, tutorials/ and backups stay local.
+FILES=(index.html favicon.ico ENGINE.md README.md assets)
+RSYNC=(rsync -az --human-readable --exclude .DS_Store)
+
+for f in "${FILES[@]}"; do [ -e "$f" ] || { echo "missing: $f" >&2; exit 1; }; done
+
+if [ "${1:-}" = "--prune" ]; then
+  echo "Files on the server that would be deleted:"
+  "${RSYNC[@]}" --delete --dry-run --itemize-changes "${FILES[@]}" "$HOST:$REMOTE/" | grep '^\*deleting' || echo "  (none)"
+  read -r -p "Delete these files from $HOST:$REMOTE? [y/N] " ok
+  [ "$ok" = "y" ] || [ "$ok" = "Y" ] || { echo "Cancelled."; exit 1; }
+  RSYNC+=(--delete)
+fi
+
+echo "Uploading to $HOST:$REMOTE ..."
+ssh "$HOST" "mkdir -p '$REMOTE'"
+"${RSYNC[@]}" --stats "${FILES[@]}" "$HOST:$REMOTE/" | grep -E 'Number of regular files transferred|Total transferred file size'
+ssh "$HOST" "chown -R nginx:nginx '$REMOTE' && find '$REMOTE' -type d -exec chmod 755 {} + && find '$REMOTE' -type f -exec chmod 644 {} +"
+
+echo "Checking https://$DOMAIN ..."
+code=$(curl -s -o /dev/null -w '%{http_code}' "https://$DOMAIN/" || true)
+if [ "$code" = "200" ]; then echo "Live: https://$DOMAIN (HTTP $code)"; else echo "Warning: https://$DOMAIN returned HTTP $code" >&2; exit 1; fi

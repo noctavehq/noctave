@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noctave | The night desk for tokenized stocks</title>
+<meta name="description" content="Noctave is four settlement contracts for tokenized US stocks on Robinhood Chain and Elysium, built for the 135.5 hours a week NYSE is closed.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0d1526">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;400;500&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --vault:#0d1526; --ledger:#131d33; --ledger-2:#18243f; --ivory:#ece6d6; --brass:#c2a26b; --brass-2:#d9bd86;
+  --muted:#98a1b3; --dim:#838ca1; --line:rgba(236,230,214,.12); --line-2:rgba(236,230,214,.22);
+  --serif:"Barlow Semi Condensed","Arial Narrow",sans-serif; --sans:"Barlow",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1); --wrap:1760px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--vault);scroll-behavior:smooth}
+body{font:16px/1.6 var(--sans);color:var(--ivory);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+::selection{background:var(--brass);color:var(--vault)}
+html{scrollbar-color:#2a3654 var(--vault);accent-color:var(--brass);caret-color:var(--brass)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--vault)}::-webkit-scrollbar-thumb{background:#2a3654;border:2px solid var(--vault)}::-webkit-scrollbar-thumb:hover{background:#3a486b}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 clamp(18px,3.4vw,56px)}
+.num{font-variant-numeric:tabular-nums lining-nums}
+h1,h2,h3{font-family:var(--serif);font-weight:300;letter-spacing:.005em;line-height:.98;text-transform:uppercase}
+.dot{color:var(--brass)}
+h2{font-size:clamp(34px,4.4vw,64px);text-wrap:balance}
+.lede{color:var(--muted);font-size:clamp(16px,1.3vw,18px);max-width:56ch}
+
+.btn{height:48px;padding:0 22px;display:inline-flex;align-items:center;gap:10px;font-weight:500;font-size:15px;border:1px solid transparent;transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),transform .15s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn-brass{background:var(--brass);color:var(--vault)}
+.btn-brass:hover{background:var(--brass-2)}
+.btn-line{border-color:var(--line-2)}
+.btn-line:hover{border-color:var(--brass);color:var(--brass-2)}
+
+.nav{position:sticky;top:0;z-index:20;background:rgba(13,21,38,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{height:68px;display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:22px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.logo img{width:34px;height:34px;flex:none;margin-top:-3px}
+.links{display:flex;gap:24px;margin-left:12px;font-size:14px;color:var(--muted)}
+.links a{transition:color .2s}
+.links a:hover{color:var(--ivory)}
+.status{margin-left:auto;display:flex;align-items:center;gap:0;font-size:13px;color:var(--muted);white-space:nowrap}
+.status i{margin-right:9px;width:7px;height:7px;border-radius:50%;background:var(--brass)}
+.status.open i{background:var(--ivory)}
+.status b{color:var(--ivory);font-weight:500}
+.nav .btn{height:40px;padding:0 16px;font-size:14px}
+
+.hero{padding:clamp(48px,7vw,96px) 0 clamp(90px,9vw,130px);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(46px,6.2vw,104px);margin:0 0 26px;text-wrap:balance}
+.hero .lede{margin-bottom:34px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hours{margin-top:48px;display:grid;grid-template-columns:repeat(2,auto);border:1px solid var(--line);width:max-content;max-width:100%}
+.hours div{padding:14px 20px}
+.hours div:nth-child(odd){border-right:1px solid var(--line)}
+.hours div:nth-child(n+3){border-top:1px solid var(--line)}
+.hours span{display:block;font-size:12px;color:var(--dim);margin-bottom:2px}
+.hours b{font-weight:500;font-size:15px}
+.frame{position:relative;justify-self:center;width:min(100%,640px);aspect-ratio:1/1.02}
+.rosette{position:absolute;left:-12%;top:-14%;width:124%;height:auto;aspect-ratio:1;color:var(--brass);opacity:.45;animation:spin 240s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cut{position:absolute;left:4%;right:4%;bottom:4%;height:92%;display:flex;align-items:flex-end;justify-content:center}
+.cut img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55));transform:scale(1.02);transition:transform 1.4s var(--ease)}
+.frame:hover .cut img{transform:scale(1)}
+.ground{position:absolute;left:8%;right:8%;bottom:1%;height:14%;background:radial-gradient(50% 50% at 50% 50%,rgba(217,189,134,.22),transparent 70%);pointer-events:none}
+.plate{position:absolute;left:50%;bottom:-58px;transform:translateX(-50%);background:var(--ledger);border:1px solid var(--line-2);padding:10px 22px;text-align:center;white-space:nowrap}
+.plate b{display:block;font-family:var(--serif);font-size:18px;font-weight:500;letter-spacing:.2em}
+.plate span{font-size:12px;color:var(--muted)}
+
+.week{padding:clamp(70px,9vw,120px) 0;border-top:1px solid var(--line)}
+.week-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:52px}
+.split{display:flex;gap:36px}
+.split b{display:block;font-family:var(--serif);font-size:56px;font-weight:300;line-height:1}
+.split span{font-size:13px;color:var(--muted)}
+.split .c b{color:var(--brass-2)}
+.bar{position:relative;height:84px;background:var(--ledger-2);cursor:crosshair;touch-action:pan-y}
+.bar .seg{position:absolute;top:0;bottom:0;background:var(--ivory)}
+.bar .tk{position:absolute;top:0;bottom:0;width:1px;background:var(--vault)}
+.bar .hov{position:absolute;top:0;bottom:0;width:calc(100%/336);background:var(--brass);opacity:0;pointer-events:none;transition:opacity .15s}
+.bar:hover .hov{opacity:1}
+.now{position:absolute;top:-10px;bottom:-10px;width:2px;margin-left:-1px;background:var(--brass);pointer-events:none}
+.now::before{content:"Now";position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--brass)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;font-size:13px;color:var(--dim)}
+.tip{margin-top:26px;min-height:58px;display:grid;grid-template-columns:160px 1fr;gap:20px;padding:16px 20px;background:var(--ledger);border:1px solid var(--line);font-size:15px}
+.tip b{color:var(--brass-2)}
+.tip b{font-weight:500}
+.tip span{color:var(--muted)}
+
+.desks{padding:clamp(70px,9vw,120px) 0;background:var(--ledger)}
+.desks-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:50px}
+.book{display:grid;grid-template-columns:300px 1fr;border:1px solid var(--line);background:var(--vault)}
+.index{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.dk{padding:22px 24px;text-align:left;border-bottom:1px solid var(--line);position:relative;transition:background .25s;flex:1}
+.dk:last-child{border-bottom:0}
+.dk small{display:block;font-size:12px;color:var(--dim);margin-bottom:4px}
+.dk b{font-family:var(--serif);font-size:24px;font-weight:400;line-height:1.1;text-transform:uppercase;letter-spacing:.02em}
+.dk span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.dk:hover{background:rgba(236,230,214,.03)}
+.dk[aria-selected="true"]{background:var(--ledger-2)}
+.dk[aria-selected="true"]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--brass)}
+.page{display:grid;grid-template-columns:1fr 1fr;min-height:560px}
+.page-l{padding:36px 36px 32px;display:flex;flex-direction:column}
+.page-l h3{font-size:clamp(28px,2.6vw,40px);margin-bottom:18px}
+.page-l p{color:var(--muted);margin-bottom:28px}
+.terms{border-top:1px solid var(--line);margin-top:auto}
+.terms div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.terms dt{color:var(--muted)}
+.terms dd{text-align:right;font-weight:500}
+.page-r{position:relative;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.pic{aspect-ratio:16/9;background:center/cover no-repeat;position:relative;transition:opacity .3s;overflow:hidden}
+.lb{border:0;padding:0;background:transparent;max-width:min(1180px,94vw);width:100%;margin:auto;color:var(--ivory)}
+.lb::backdrop{background:rgba(5,9,19,.86);backdrop-filter:blur(4px)}
+.lb[open]{animation:lbIn .35s cubic-bezier(.16,1,.3,1)}
+@keyframes lbIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.lb-head{display:flex;justify-content:space-between;align-items:center;padding:0 0 12px}
+.lb-head b{font-family:var(--serif);font-weight:400;font-size:24px;text-transform:uppercase;letter-spacing:.04em}
+.lb-x{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line-2);transition:border-color .2s,color .2s}
+.lb-x:hover{border-color:var(--brass);color:var(--brass-2)}
+.lb video{display:block;width:100%;aspect-ratio:16/9;background:var(--vault);border:1px solid var(--line-2)}
+.watch{position:absolute;left:20px;bottom:20px;z-index:1;display:flex;align-items:center;gap:12px;height:48px;padding:0 18px 0 8px;background:rgba(13,21,38,.86);border:1px solid var(--line-2);font-size:14px;font-weight:500;transition:border-color .25s,background .25s,transform .15s}
+.watch:hover{border-color:var(--brass);background:rgba(13,21,38,.95)}
+.watch:active{transform:scale(.97)}
+.watch i{width:32px;height:32px;display:grid;place-items:center;background:var(--brass);color:var(--vault)}
+.watch i svg{width:12px;height:12px;margin-left:2px}
+.watch span{color:var(--muted);font-weight:400}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(13,21,38,.85));pointer-events:none}
+.chart{padding:22px 28px 26px;flex:1;display:flex;flex-direction:column}
+.chart h4{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:22px}
+.cols{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;align-items:end;min-height:170px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:8px}
+.col b{font-size:13px;font-weight:500;white-space:nowrap}
+.col i{width:100%;background:var(--line-2);transition:height .7s var(--ease);min-height:2px}
+.col.hl i{background:var(--brass)}
+.col.hl b{color:var(--brass-2)}
+.col span{font-size:12px;color:var(--dim);text-align:center;line-height:1.3;min-height:32px}
+.src{font-size:12px;color:var(--dim);margin-top:16px;line-height:1.5}
+.fade{transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.fade.out{opacity:0;transform:translateY(6px)}
+
+.calc{padding:clamp(70px,9vw,120px) 0}
+.calc .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,5vw,80px);align-items:start}
+.calc h2{margin:0 0 20px}
+.slip{background:var(--ledger);border:1px solid var(--line)}
+.slip-top{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px dashed var(--line-2);font-size:13px;color:var(--muted)}
+.slip-top b{font-family:var(--serif);font-size:18px;color:var(--ivory);font-weight:500;letter-spacing:.16em}
+.slip-body{padding:24px}
+.field{margin-bottom:24px}
+.field:last-child{margin-bottom:4px}
+.field label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:12px}
+.field label b{color:var(--ivory);font-weight:500}
+.tick{display:flex;flex-wrap:wrap;gap:6px}
+.tick button{height:36px;padding:0 14px;border:1px solid var(--line-2);font-size:14px;transition:background .2s,color .2s,border-color .2s}
+.tick button:hover{border-color:var(--brass)}
+.tick button[aria-pressed="true"]{background:var(--ivory);color:var(--vault);border-color:var(--ivory)}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:2px;background:var(--line-2);margin:10px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--brass);border:5px solid var(--ledger);box-shadow:0 0 0 1px var(--brass);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--brass);border:5px solid var(--ledger);box-shadow:0 0 0 1px var(--brass);cursor:pointer}
+.marks{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:6px}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px dashed var(--line-2)}
+.out-grid div{padding:18px 24px;border-bottom:1px solid var(--line)}
+.out-grid div:nth-child(odd){border-right:1px solid var(--line)}
+.out-grid span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.out-grid b{font-family:var(--serif);font-size:40px;font-weight:300;line-height:1.1}
+.out-grid .hl b{color:var(--brass-2)}
+.slip-foot{padding:14px 24px;font-size:12px;color:var(--dim)}
+
+.ledger{padding:clamp(70px,9vw,120px) 0;background:var(--ledger);border-top:1px solid var(--line)}
+.ledger-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:36px}
+.ltabs{display:flex;border:1px solid var(--line-2);max-width:100%}
+.ltabs button{height:42px;padding:0 18px;font-size:14px;color:var(--muted);border-right:1px solid var(--line-2);transition:background .2s,color .2s;white-space:nowrap}
+.ltabs button:last-child{border-right:0}
+.ltabs button:hover{color:var(--ivory)}
+.ltabs button[aria-selected="true"]{background:var(--ivory);color:var(--vault)}
+.sheet{background:var(--vault);border:1px solid var(--line);position:relative;overflow:hidden}
+.row{display:grid;grid-template-columns:70px 1fr;border-bottom:1px solid var(--line);opacity:.5;transition:opacity .45s var(--ease)}
+.row.on{opacity:1}
+.row .n{padding:17px 0;text-align:center;font-size:13px;color:var(--dim);border-right:1px solid var(--line)}
+.row.on .n{color:var(--brass)}
+.row p{padding:16px 22px;font-size:15px;line-height:1.55;max-width:90ch}
+.sheet-foot{display:flex;align-items:center;gap:18px;padding:16px 22px}
+.sheet-foot span{font-size:13px;color:var(--dim)}
+.stamp{position:absolute;right:32px;bottom:76px;font-family:var(--serif);font-weight:500;font-size:26px;letter-spacing:.2em;color:var(--brass);border:2px solid var(--brass);padding:4px 16px;transform:rotate(-8deg) scale(1.6);opacity:0;transition:opacity .2s,transform .45s cubic-bezier(.16,1,.3,1);pointer-events:none;background:rgba(13,21,38,.7)}
+.stamp.on{opacity:.95;transform:rotate(-8deg) scale(1)}
+
+.band{position:relative;min-height:540px;display:flex;align-items:center;overflow:hidden}
+.band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
+.band::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,21,38,.97) 0%,rgba(13,21,38,.85) 40%,rgba(13,21,38,.15) 100%);z-index:1}
+.band .wrap{position:relative;z-index:2;width:100%;padding-top:70px;padding-bottom:70px}
+.band h2{margin-bottom:22px;text-wrap:wrap}
+.band .lede{margin-bottom:34px;max-width:40ch}
+.facts{display:flex;gap:40px;margin-bottom:36px;flex-wrap:wrap}
+.facts b{display:block;font-family:var(--serif);font-size:48px;font-weight:300;line-height:1;color:var(--brass-2)}
+.facts span{font-size:13px;color:var(--muted)}
+
+footer{padding:44px 0 36px;border-top:1px solid var(--line)}
+.foot{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
+.foot .links{margin:0;flex-wrap:wrap;gap:18px 24px}
+.disc{font-size:12px;color:var(--dim);max-width:80ch;line-height:1.6}
+
+.hero h1,.hero .lede,.ctas,.hours{animation:rise .9s cubic-bezier(.16,1,.3,1) both}
+.hero .lede{animation-delay:.12s}.ctas{animation-delay:.2s}.hours{animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.cut{animation:unveil 1.6s cubic-bezier(.16,1,.3,1) .15s both}
+@keyframes unveil{from{clip-path:inset(100% 0 0 0);opacity:.4}to{clip-path:inset(-10% -10% -10% -10%);opacity:1}}
+.plate{animation:rise .8s cubic-bezier(.16,1,.3,1) 1.1s both}
+.rosette path{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 3.2s cubic-bezier(.33,0,.2,1) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+@media (max-width:980px){
+  .nav .links{display:none}
+  .hero .wrap,.calc .wrap,.desks-head{grid-template-columns:1fr}
+  .frame{width:min(78%,380px);margin-top:30px}
+  .book{grid-template-columns:1fr}
+  .index{display:grid;grid-template-columns:1fr 1fr;border-right:0;border-bottom:1px solid var(--line)}
+  .dk{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:16px 18px}
+  .dk:nth-child(2n){border-right:0}
+  .dk:nth-child(n+3){border-bottom:0}
+  .dk span{display:none}
+  .dk b{font-size:22px}
+  .dk[aria-selected="true"]::before{top:auto;right:0;width:auto;height:2px}
+  .page{grid-template-columns:1fr}
+  .page-r{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:600px){
+  .status span{display:none}
+  .nav .btn{display:none}
+  .hours{width:100%;grid-template-columns:1fr 1fr}
+  .hours div{padding:12px 14px}
+  .bar{height:60px}
+  .days{font-size:11px}
+  .tip{grid-template-columns:1fr;gap:4px}
+  .split b{font-size:40px}
+  .page-l{padding:26px 22px}
+  .chart{padding:20px 22px}
+  .col b{font-size:11px}
+  .out-grid div{padding:16px 18px}
+  .out-grid b{font-size:28px}
+  .ltabs{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .ltabs button{border-bottom:1px solid var(--line-2)}
+  .ltabs button:nth-child(2n){border-right:0}
+  .ltabs button:nth-child(n+3){border-bottom:0}
+  .row{grid-template-columns:44px 1fr}
+  .row p{padding:14px 16px;font-size:14px}
+  .stamp{right:16px;font-size:22px}
+  .band::before{background:rgba(13,21,38,.86)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rosette path{stroke-dashoffset:0!important}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Noctave home">
+      <img src="assets/logo-emblem.png" alt="" width="34" height="34">
+      Noctave
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#week">The week</a><a href="#desks">The desks</a><a href="#calc">Gap calculator</a><a href="#ledger">Ledger</a>
+    </nav>
+    <div class="status" id="status" aria-live="polite"><i></i><b id="stState">NYSE</b><span id="stNext"></span></div>
+    <a class="btn btn-brass" href="ENGINE.md">Read the engine</a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>When the exchange closes, the night desk opens<span class="dot">.</span></h1>
+      <p class="lede">Noctave is four settlement contracts for tokenized US stocks. They swap, lend, protect and pledge stock tokens through the 135.5 hours a week NYSE is closed, then hand everything back to the opening print.</p>
+      <div class="ctas">
+        <a class="btn btn-brass" href="#ledger">Run the ledger</a>
+        <a class="btn btn-line" href="#desks">Meet the four desks</a>
+      </div>
+      <div class="hours num" aria-label="Hours">
+        <div><span>New York, now</span><b id="clock">--:--</b></div>
+        <div><span>Exchange hours</span><b>9:30 to 16:00 ET</b></div>
+        <div><span>Night desk</span><b>All other hours</b></div>
+        <div><span>Chains</span><b>Robinhood Chain, Elysium</b></div>
+      </div>
+    </div>
+    <div class="frame">
+      <svg class="rosette" id="rosette" viewBox="-300 -300 600 600" aria-hidden="true"></svg>
+      <div class="ground" aria-hidden="true"></div>
+      <div class="cut"><img src="assets/b-facade-cut.webp" alt="Oil painting of a neoclassical bank at night, marble columns and windows lit gold" width="1507" height="1569"></div>
+      <div class="plate"><b>NOCTAVE</b><span>Settlement after hours</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="week" id="week">
+  <div class="wrap">
+    <div class="week-head">
+      <div>
+        <h2>The exchange keeps<br>32.5 of 168 hours<span class="dot">.</span></h2>
+      </div>
+      <div class="split num">
+        <div><b>32.5</b><span>hours NYSE is open</span></div>
+        <div class="c"><b>135.5</b><span>hours the night desk covers</span></div>
+      </div>
+    </div>
+    <div >
+      <div class="bar" id="bar" role="img" aria-label="The 168-hour week in half-hour cells. Light cells are the regular session, dark cells are closed."></div>
+      <div class="days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="tip"><b id="tipT">Point at the week</b><span id="tipD">Each cell is half an hour, New York time. Light cells are the regular session.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="desks" id="desks">
+  <div class="wrap">
+    <div class="desks-head">
+      <div><h2>Each desk fixes one thing a closed market breaks<span class="dot">.</span></h2></div>
+      <p class="lede">Every figure on this page comes from the contracts themselves: a two-year backtest on real closes, a squeeze simulation, and local demo runs behind 25 passing tests.</p>
+    </div>
+    <div class="book">
+      <div class="index" role="tablist" id="index" aria-label="Desks"></div>
+      <div class="page" role="tabpanel" id="page">
+        <div class="page-l fade" id="pageL"></div>
+        <div class="page-r">
+          <div class="pic" id="pic"></div>
+          <div class="chart fade" id="chart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="calc" id="calc">
+  <div class="wrap">
+    <div >
+      <h2>How much of Monday's gap should a weekend trade carry?</h2>
+      <p class="lede">A weekend swap fills at the perp mark, then settles a share of Monday's gap, called alpha, from margin both sides locked. Pick a stock and an alpha. The figures are the last two years of weekend and holiday gaps, capped at an 8 % collar.</p>
+    </div>
+    <div class="slip" aria-live="polite">
+      <div class="slip-top"><b>WEEKEND SLIP</b><span id="slipN"></span></div>
+      <div class="slip-body">
+        <div class="field"><label>Stock token</label><div class="tick" id="ticks"></div></div>
+        <div class="field"><label for="alpha">Alpha, share of the gap settled <b id="aV">50 %</b></label><input id="alpha" type="range" min="0" max="100" step="25" value="50"><div class="marks num"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
+      </div>
+      <div class="out-grid num">
+        <div class="hl"><span>Spread a maker needs, average</span><b id="o1">–</b></div>
+        <div><span>Margin each side locks</span><b id="o2">–</b></div>
+        <div><span>Gap still uncovered, worst 5 %</span><b id="o3">–</b></div>
+        <div><span>Largest gap in the sample</span><b id="o4">–</b></div>
+      </div>
+      <p class="slip-foot" id="slipF"></p>
+    </div>
+  </div>
+</section>
+
+<section class="ledger" id="ledger">
+  <div class="wrap">
+    <div class="ledger-head">
+      <div><h2>Watch one night play out<span class="dot">.</span></h2><p class="lede" style="margin-top:16px">Every line is a transaction from a local run of the contracts, with mock tokens and a weekday-only NYSE calendar. Pick a desk and press play.</p></div>
+      <div class="ltabs" role="tablist" id="ltabs" aria-label="Ledger desk"></div>
+    </div>
+    <div class="sheet">
+      <div id="rows"></div>
+      <div class="stamp" id="stamp" aria-hidden="true">SETTLED</div>
+      <div class="sheet-foot"><button class="btn btn-brass" id="play">Play</button><span id="steps"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <img src="assets/b-vault.webp" alt="" loading="lazy">
+  <div class="wrap">
+    <h2>NYSE closes.<br>The chain doesn't<span class="dot">.</span></h2>
+    <p class="lede">The engine is written up in full: every rule, parameter, test and known gap.</p>
+    <div class="facts num">
+      <div><b>4</b><span>contracts</span></div>
+      <div><b>25</b><span>tests passing</span></div>
+      <div><b>0</b><span>shares bridged</span></div>
+    </div>
+    <a class="btn btn-brass" href="ENGINE.md">Read the engine</a>
+  </div>
+</section>
+
+</main>
+
+<dialog class="lb" id="lb" aria-labelledby="lbt">
+  <div class="lb-head"><b id="lbt"></b><button class="lb-x" id="lbx" type="button" aria-label="Close video"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+  <video id="lbv" controls playsinline preload="none"></video>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="logo" href="#top" style="font-size:22px"><img src="assets/logo-emblem.png" alt="" width="34" height="34">Noctave</a>
+      <nav class="links" aria-label="Footer"><a href="ENGINE.md">Engine</a><a href="README.md">Readme</a><a href="#week">The week</a><a href="#ledger">Ledger</a></nav>
+    </div>
+    <p class="disc">Noctave is a research prototype running on a local test chain with mock tokens. It is not deployed, not audited and not offered to anyone. Nothing here is investment advice or an offer of securities or derivatives. Figures come from the engine's own backtest and simulations, with sources under each. Market status uses regular NYSE hours and full-day holidays through 2027; early closes are not shown.</p>
+  </div>
+</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* guilloche rosette, drawn like banknote engraving */
+(function(){
+  const curve = (R, a, k, ph, n) => { let s = ""; for (let i = 0; i <= n; i++){ const t = i / n * Math.PI * 2, r = R + a * Math.sin(k * t + ph); s += (i ? "L" : "M") + (r * Math.cos(t)).toFixed(1) + " " + (r * Math.sin(t)).toFixed(1); } return s; };
+  let d = "";
+  for (let j = 0; j < 24; j++) d += curve(232, 22, 18, j * Math.PI / 12, 720);
+  for (let j = 0; j < 16; j++) d += curve(176, 14, 30, j * Math.PI / 8, 900);
+  $("#rosette").innerHTML = `<path d="${d}" fill="none" stroke="currentColor" stroke-width=".5"/><circle r="272" fill="none" stroke="currentColor" stroke-width=".6"/><circle r="264" fill="none" stroke="currentColor" stroke-width=".3"/>`;
+  const path = $("#rosette path"); path.style.setProperty("--len", Math.ceil(path.getTotalLength()));
+})();
+
+/* New York clock and market status */
+const HOL = ["2026-12-25","2027-01-01","2027-01-18","2027-02-15","2027-03-26","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24"];
+const WD = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const FMT = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short"});
+function ny(d = new Date()){
+  const p = Object.fromEntries(FMT.formatToParts(d).map((x) => [x.type, x.value]));
+  return {date:`${p.year}-${p.month}-${p.day}`, wd:WD.indexOf(p.weekday), m:+p.hour * 60 + +p.minute, hh:p.hour, mm:p.minute};
+}
+const isOpen = (t) => t.wd < 5 && !HOL.includes(t.date) && t.m >= 570 && t.m < 960;
+function nextChange(){
+  const now = Date.now(), open = isOpen(ny());
+  for (let k = 5; k <= 60 * 24 * 7; k += 5){ if (isOpen(ny(new Date(now + k * 60000))) !== open){ let j = k - 4; while (isOpen(ny(new Date(now + j * 60000))) === open) j++; return j; } }
+  return null;
+}
+const fmtDur = (min) => { const d = Math.floor(min / 1440), h = Math.floor(min % 1440 / 60), m = min % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
+function tick(){
+  const t = ny(), open = isOpen(t), n = nextChange();
+  $("#clock").textContent = `${t.hh}:${t.mm} ET, ${WD[t.wd]}`;
+  $("#status").classList.toggle("open", open);
+    $("#stState").textContent = open ? "NYSE is open" : "NYSE is closed";
+  $("#stNext").textContent = n ? (open ? `, closes in ${fmtDur(n)}` : `, opens in ${fmtDur(n)}`) : "";
+  $("#now").style.left = `${(t.wd * 1440 + t.m) / (7 * 1440) * 100}%`;
+}
+
+/* the week bar */
+const bar = $("#bar"), DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const pct = (m) => `${m / (7 * 1440) * 100}%`;
+let segs = "";
+for (let d = 0; d < 7; d++){ if (d < 5) segs += `<span class="seg" style="left:${pct(d * 1440 + 570)};width:${pct(390)}"></span>`; if (d) segs += `<span class="tk" style="left:${pct(d * 1440)}"></span>`; }
+bar.innerHTML = segs + `<span class="hov" id="hov"></span><span class="now" id="now"></span>`;
+const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+function explain(clientX){
+  const r = bar.getBoundingClientRect(), i = Math.max(0, Math.min(335, Math.floor((clientX - r.left) / r.width * 336)));
+  const day = Math.floor(i / 48), m = (i % 48) * 30, o = day < 5 && m >= 570 && m < 960;
+  $("#hov").style.left = pct(i * 30);
+  $("#tipT").textContent = `${DAYS[day]} ${hm(m)}`;
+  $("#tipD").textContent = o
+    ? (m === 570 ? "The opening print. Weekend swaps settle from it; frozen collateral goes to auction 15 minutes later."
+      : m === 930 ? "The last half hour. Recall auctions end at this session's close." : "Regular session. Prices come from the exchange and the night desk waits.")
+    : (day >= 5 ? "Weekend. Swaps fill at the perp mark, broken loans freeze and hedge, lien margin keeps working."
+      : "Overnight. Broken loans freeze instead of selling, and lien margin keeps working on Elysium.");
+}
+bar.addEventListener("mousemove", (e) => explain(e.clientX));
+bar.addEventListener("touchmove", (e) => explain(e.touches[0].clientX), {passive:true});
+bar.addEventListener("touchstart", (e) => explain(e.touches[0].clientX), {passive:true});
+
+/* the four desks */
+const DESKS = [
+  { name:"Weekend Swap", vid:"assets/tutorials/weekend.mp4", dur:"0:26", sub:"Trade on Saturday", pic:"assets/b-street.webp", pos:"center 60%",
+    h:"Trade on Saturday, true up on Monday",
+    p:"Swap a stock token while NYSE is closed. Both sides lock a small margin. When Monday's opening print lands, a share of the gap is settled from it, never more than what was locked.",
+    terms:[["Fill price","Perp mark, at most 10 min old"],["Margin each side","alpha × collar × notional"],["Opening print","Bonded, 30 min to challenge"],["No print","Refund after 3 days"]],
+    cap:"Spread a maker needs, NVDA", labels:["α 0","α .25","α .5","α .75","α 1"], vals:[1.58,1.20,0.81,0.43,0.04], fmt:(v) => v.toFixed(2) + " %", hl:2,
+    src:"111 weekend and holiday gaps over two years, every taker informed, collar 8 %." },
+  { name:"Recall Relay", vid:"assets/tutorials/recall.mp4", dur:"0:24", sub:"Keep the short open", pic:"assets/b-hall.webp", pos:"center 55%",
+    h:"Recalls that don't close your short",
+    p:"When a lender wants shares back, a rate auction looks for a new lender before anyone is bought in. The short is closed only if nobody will lend under the cap.",
+    terms:[["Collateral","150 % initial, 120 % maintenance"],["Rate cap","max(1.5×, +300 bps)"],["Auction ends","Next session close"],["Buy-in","Two sessions later, at 105 %"]],
+    cap:"Shorts kept when 5 lenders recall", labels:["0 standby","2 standby","5 standby","5, 2 greedy"], vals:[0,2,5,3], fmt:(v) => v + " of 5", hl:2,
+    src:"Squeeze simulation on the RecallRelay contract. Greedy lenders ask above the cap and cannot bid." },
+  { name:"Freeze Lending", vid:"assets/tutorials/freeze.mp4", dur:"0:28", sub:"No fire sales at night", pic:"assets/b-vault.webp", pos:"center 50%",
+    h:"No fire sales at two in the morning",
+    p:"If a loan breaks while NYSE is closed, the collateral is frozen and hedged with a short perp on Elysium. It is sold after the next open, never under the perp mark less 1 %.",
+    terms:[["Loan to value","70 %, liquidation at 80 %"],["Freeze fee","0.1 %"],["Auction","Open + 15 min, decays over 30 min"],["Floor","Mark − 1 % hedged, − 5 % unhedged"]],
+    cap:"Lender recovery, % of frozen value", labels:["Frozen value","Freeze","2 a.m. sale"], vals:[100,99.1,85], fmt:(v) => v + " %", hl:1,
+    src:"Demo run: $155 Saturday mark, $146 Monday open. The 2 a.m. row assumes 15 % slippage on a thin pool." },
+  { name:"Lien Margin", vid:"assets/tutorials/lien.mp4", dur:"0:31", sub:"Shares stay home", pic:"assets/b-sky.webp", pos:"center 40%",
+    h:"Margin on Elysium, shares stay at home",
+    p:"Lock stock tokens on Robinhood Chain and get perp margin on Elysium. Nothing is bridged. Only a conditional claim crosses, after a bonded dispute window.",
+    terms:[["Credit haircut","25 %"],["Initial / maintenance","20 % / 10 %"],["Seize bonus","5 %"],["Dispute window","1 hour, bonded relayer"]],
+    cap:"20 sNVDA locked at $180", labels:["Locked","Credit","Seized","Returned"], vals:[3600,2700,2268,1332], fmt:(v) => "$" + v.toLocaleString("en-US"), hl:1,
+    src:"Demo run: HYPE short, +18 % move, liquidated. 12.6 sNVDA seized, 7.4 returned." },
+];
+const idx = $("#index"); let desk = -1;
+idx.innerHTML = DESKS.map((d, i) => `<button class="dk" role="tab" aria-selected="false" data-i="${i}"><small>Desk ${["I","II","III","IV"][i]}</small><b>${d.name}</b><span>${d.sub}</span></button>`).join("");
+DESKS.forEach((d) => { new Image().src = d.pic; });
+function setDesk(i, first){
+  if (i === desk) return; desk = i; const d = DESKS[i];
+  idx.querySelectorAll(".dk").forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; });
+  const L = $("#pageL"), C = $("#chart"), P = $("#pic");
+  const fill = () => {
+    L.innerHTML = `<h3>${d.h}<span class="dot">.</span></h3><p>${d.p}</p><dl class="terms num">${d.terms.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
+    const max = Math.max(...d.vals);
+    C.innerHTML = `<h4>${d.cap}</h4><div class="cols num">${d.vals.map((v, k) => `<div class="col${k === d.hl ? " hl" : ""}"><b>${d.fmt(v)}</b><i style="height:2px"></i><span>${d.labels[k]}</span></div>`).join("")}</div><p class="src">${d.src}</p>`;
+    P.style.backgroundImage = `url(${d.pic})`; P.style.backgroundPosition = d.pos;
+    P.innerHTML = `<button class="watch" type="button" aria-label="Play the ${d.name} walkthrough video, ${d.dur}"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 0l11 6-11 6z" fill="currentColor"/></svg></i>Watch the walkthrough<span>${d.dur}</span></button>`;
+    P.querySelector(".watch").addEventListener("click", () => openVideo(d));
+    requestAnimationFrame(() => requestAnimationFrame(() => C.querySelectorAll(".col i").forEach((el, k) => (el.style.height = Math.max(2, d.vals[k] / max * 78) + "%"))));
+  };
+  if (first || RM) { fill(); return; }
+  L.classList.add("out"); C.classList.add("out"); P.style.opacity = .25;
+  setTimeout(() => { fill(); L.classList.remove("out"); C.classList.remove("out"); P.style.opacity = 1; }, 280);
+}
+idx.addEventListener("click", (e) => { const b = e.target.closest(".dk"); if (b) setDesk(+b.dataset.i); });
+idx.addEventListener("keydown", (e) => {
+  if (!["ArrowDown","ArrowUp","ArrowLeft","ArrowRight"].includes(e.key)) return;
+  e.preventDefault(); const n = (desk + (e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : 3)) % 4; setDesk(n); idx.children[n].focus();
+});
+setDesk(0, true);
+
+/* walkthrough lightbox */
+const lb = $("#lb"), lbv = $("#lbv");
+function openVideo(d){
+  $("#lbt").textContent = `${d.name} walkthrough`;
+  lbv.poster = d.vid.replace(".mp4", ".jpg"); lbv.src = d.vid;
+  lb.showModal(); lbv.play().catch(() => {});
+}
+lb.addEventListener("close", () => { lbv.pause(); lbv.removeAttribute("src"); lbv.load(); });
+$("#lbx").addEventListener("click", () => lb.close());
+lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+
+/* weekend gap calculator: engine/data/backtest.json */
+const BT = {"NVDA":{"weekends":111,"worst":{"g":-0.1249,"date":"2025-01-27"},"byAlpha":{"0":{"meanUncovered":0.01581,"p95Uncovered":0.04431,"marginPerSide":0},"1":{"meanUncovered":0.0004,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.01196,"p95Uncovered":0.03323,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00811,"p95Uncovered":0.02215,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00426,"p95Uncovered":0.01108,"marginPerSide":0.06}}},"TSLA":{"weekends":112,"worst":{"g":-0.097,"date":"2026-12-07"},"byAlpha":{"0":{"meanUncovered":0.01886,"p95Uncovered":0.06536,"marginPerSide":0},"1":{"meanUncovered":0.00018,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.01419,"p95Uncovered":0.04902,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00952,"p95Uncovered":0.03268,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00485,"p95Uncovered":0.01634,"marginPerSide":0.06}}},"AAPL":{"weekends":112,"worst":{"g":0.0671,"date":"2025-04-14"},"byAlpha":{"0":{"meanUncovered":0.00796,"p95Uncovered":0.02411,"marginPerSide":0},"1":{"meanUncovered":0,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.00597,"p95Uncovered":0.01809,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00398,"p95Uncovered":0.01206,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00199,"p95Uncovered":0.00603,"marginPerSide":0.06}}},"AMZN":{"weekends":112,"worst":{"g":0.0914,"date":"2025-05-12"},"byAlpha":{"0":{"meanUncovered":0.01101,"p95Uncovered":0.03679,"marginPerSide":0},"1":{"meanUncovered":0.0001,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.00828,"p95Uncovered":0.02759,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00556,"p95Uncovered":0.01839,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00283,"p95Uncovered":0.0092,"marginPerSide":0.06}}},"META":{"weekends":112,"worst":{"g":0.0649,"date":"2025-05-12"},"byAlpha":{"0":{"meanUncovered":0.01087,"p95Uncovered":0.0314,"marginPerSide":0},"1":{"meanUncovered":0,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.00815,"p95Uncovered":0.02355,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00543,"p95Uncovered":0.0157,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00272,"p95Uncovered":0.00785,"marginPerSide":0.06}}},"MSFT":{"weekends":112,"worst":{"g":-0.0452,"date":"2025-01-27"},"byAlpha":{"0":{"meanUncovered":0.00796,"p95Uncovered":0.02455,"marginPerSide":0},"1":{"meanUncovered":0,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.00597,"p95Uncovered":0.01841,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00398,"p95Uncovered":0.01228,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00199,"p95Uncovered":0.00614,"marginPerSide":0.06}}}};
+let tk = "NVDA";
+$("#ticks").innerHTML = Object.keys(BT).map((k) => `<button aria-pressed="${k === tk}" data-k="${k}">s${k}</button>`).join("");
+function calc(){
+  const a = +$("#alpha").value / 100, b = BT[tk], r = b.byAlpha[String(a)];
+  $("#aV").textContent = Math.round(a * 100) + " %";
+  $("#alpha").setAttribute("aria-valuetext", Math.round(a * 100) + " percent");
+  $("#o1").textContent = (r.meanUncovered * 100).toFixed(2) + " %";
+  $("#o2").textContent = (r.marginPerSide * 100).toFixed(0) + " %";
+  $("#o3").textContent = (r.p95Uncovered * 100).toFixed(2) + " %";
+  $("#o4").textContent = (b.worst.g > 0 ? "+" : "") + (b.worst.g * 100).toFixed(1) + " %";
+  $("#slipN").textContent = `s${tk}, ${b.weekends} gaps`;
+  $("#slipF").textContent = `Largest gap opened on ${b.worst.date}. Source: Yahoo Finance daily closes and opens over two years, collar 8 %, every taker informed.`;
+}
+$("#ticks").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; tk = b.dataset.k; $("#ticks").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); calc(); });
+$("#alpha").addEventListener("input", calc);
+calc();
+
+/* the ledger: engine/data/demo.json */
+const DEMO = {"steps":[{"engine":"weekend","text":"Saturday: NYSE is closed. The NVDA perp mark is $180."},{"engine":"weekend","text":"A holder sells 50 sNVDA now at $179.46 (P0 $180 minus 0.30 %). Both sides lock $360 correction margin (alpha 50 %, collar 8 %)."},{"engine":"weekend","text":"Monday: the opening print is $171 (-5 %). A bonded reporter posts it; 30 minutes for anyone to challenge."},{"engine":"weekend","text":"Settled: the seller pays the buyer $225 (50 % of the 5 % gap). The holder gets $135 of margin back. The shares delivered on Saturday never move again."},{"engine":"recall","text":"A short seller borrows 20 sNVDA at 4 % a year and posts $5,400 USDG (150 %)."},{"engine":"recall","text":"The lender recalls. Instead of a forced buy-in, an auction runs to the next session close. Bids must be at most 7.00 %."},{"engine":"recall","text":"A standby lender bids 5.20 %."},{"engine":"recall","text":"Done in one transaction: the old lender gets 20 sNVDA back, the loan moves to the standby lender at 5.20 %, and the short stays open."},{"engine":"freeze","text":"A borrower posts 100 sNVDA ($18,000) and borrows $12,600 USDG (70 %)."},{"engine":"freeze","text":"Saturday 2 a.m.: the perp mark falls to $155, health drops below 1. No dump: the position freezes and a short perp hedge opens on Elysium at $155. Frozen value V = $15,500."},{"engine":"freeze","text":"Monday it opens at $146. At open + 15 min a Dutch auction sells the collateral for $14,454 (floor: mark - 1 %), and the hedge earns $900."},{"engine":"freeze","text":"Lender recovers $13,246.28 (debt + 5 % penalty). Borrower gets $2,107.73 back. Bad debt: $0."},{"engine":"lien","text":"On Robinhood Chain a holder locks 20 sNVDA ($3,600) in LienBox. The shares never leave."},{"engine":"lien","text":"A bonded relayer reports the lock to Elysium; after the 1-hour dispute window the engine grants $2,700 credit (25 % haircut)."},{"engine":"lien","text":"The holder shorts 300 HYPE ($12,000) as a hedge, without selling a single share."},{"engine":"lien","text":"HYPE jumps 18 % and equity falls under maintenance. The position is closed; the liquidator covers the $2,160 deficit and receives a seize claim for 12.60 sNVDA."},{"engine":"lien","text":"After the dispute window LienBox hands 12.60 sNVDA to the liquidator and returns 7.40 to the holder."}]};
+const LD = [["weekend","Weekend Swap"],["recall","Recall Relay"],["freeze","Freeze Lending"],["lien","Lien Margin"]];
+let ld = "weekend", timer = null;
+$("#ltabs").innerHTML = LD.map(([k, n]) => `<button role="tab" aria-selected="${k === ld}" data-k="${k}">${n}</button>`).join("");
+function showLedger(){
+  clearTimeout(timer); $("#stamp").classList.remove("on");
+  const s = DEMO.steps.filter((x) => x.engine === ld);
+  $("#rows").innerHTML = s.map((x, i) => `<div class="row"><span class="n num">${String(i + 1).padStart(2, "0")}</span><p>${x.text}</p></div>`).join("");
+  $("#steps").textContent = `${s.length} entries`; $("#play").textContent = "Play";
+}
+function play(){
+  showLedger(); const rows = [...document.querySelectorAll("#rows .row")]; let i = 0;
+  $("#play").textContent = "Replay";
+  const step = () => { rows[i++].classList.add("on"); timer = i < rows.length ? setTimeout(step, RM ? 0 : 1500) : setTimeout(() => $("#stamp").classList.add("on"), RM ? 0 : 500); };
+  step();
+}
+$("#ltabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; ld = b.dataset.k; $("#ltabs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", x === b)); showLedger(); });
+$("#play").addEventListener("click", play);
+showLedger();
+
+
+tick(); setInterval(tick, 20000);
+</script>
+</body>
+</html>

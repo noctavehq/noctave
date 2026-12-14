@@ -1,0 +1,4 @@
+M="--model mflux-community/flux2-klein-4b-mflux-q4 --base-model flux2-klein-4b --steps 6"
+g(){ [ -f "$1.png" ] || mflux-generate-flux2 $M --seed $2 --width $3 --height $4 --output "$1.png" --prompt "$5" ; }
+g paper2 41 1536 864 "Seamless dense banknote engraving texture filling the entire frame, no empty areas, intricate overlapping deep green guilloche rosettes and spirograph rings everywhere, fine wavy engraved line fields, microprint lattice, cream paper, evenly lit flat scan, extremely detailed, no text, no letters, no numbers, no border"
+g painting2 23 1536 864 "Baroque oil painting in the style of Rembrandt, macro close-up of a single large glossy dark eye of a black bull exactly in the center of the frame, surrounded by coarse black and brown hair and wrinkled hide, warm golden chiaroscuro light reflecting in the eye, thick visible brushstrokes, fine craquelure, museum masterpiece"

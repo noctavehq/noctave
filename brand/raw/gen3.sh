@@ -1,0 +1,4 @@
+M="--model mflux-community/flux2-klein-4b-mflux-q4 --base-model flux2-klein-4b --steps 6"
+g(){ [ -f "$1.png" ] || mflux-generate-flux2 $M --seed $2 --width 1024 --height 1024 --output "$1.png" --prompt "$3" ; }
+g blank_gold 52 "A single plain antique gold coin seen perfectly face-on from directly above, completely smooth flat blank polished field in the center with no design and no engraving, thick raised ridged rim, subtle scratches and wear, warm studio light from the top left, isolated on a pure black background, the coin fills most of the frame"
+g blank_silver 53 "A single plain antique silver coin seen perfectly face-on from directly above, completely smooth flat blank polished field in the center with no design and no engraving, thick raised ridged rim, subtle scratches and wear, cool studio light from the top left, isolated on a pure black background, the coin fills most of the frame"

@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noctave | After-hours rails for tokenized stocks</title>
+<meta name="description" content="Four contracts for the 135.5 hours a week NYSE is closed: weekend swaps, recall auctions, frozen liquidations and bridgeless liens.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..500,0,0&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#1e2c52; --accent-h:#141f3d; --gold:#b8955a; --ink:#13161a; --fg:#ecebe5; --muted:#8e939b; --line:#2a2e34; --paper:#141619; --back:#0b0c0e;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --sans:"Geist","Helvetica Neue",Arial,sans-serif; --serif:"Fraunces","Iowan Old Style",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--back)}
+body{font:16px/1.5 var(--sans);letter-spacing:-.01em;color:var(--fg);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.sheet{max-width:1480px;margin:0 auto;background:var(--paper);padding:6px;min-height:100vh}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:clamp(440px,46.6vw,calc(100svh - 12px));overflow:hidden;background:#eee8d8 url(assets/paper-sm.webp) center/cover}
+.hero canvas,.band canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.nav{position:absolute;top:16px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3;pointer-events:none}
+.nav>*{pointer-events:auto}
+.brandbox{width:min(344px,56vw);height:52px;background:#fff;color:var(--ink);display:flex;align-items:center;padding-left:16px;gap:10px}
+.brandbox .word{font-size:22px;font-weight:500;letter-spacing:-.03em}
+.glyph{width:22px;height:22px}
+.menu{margin-left:auto;margin-right:3px;width:46px;height:46px;background:var(--accent);display:grid;place-content:center;gap:6px;transition:background .3s var(--ease)}
+.menu i{display:block;width:16px;height:1px;background:#fff;transition:transform .35s var(--ease)}
+.menu:hover{background:var(--accent-h)}
+.menu:hover i:first-child{transform:translateY(-2px)}.menu:hover i:last-child{transform:translateY(2px)}
+.navr{display:flex;align-items:center;gap:6px}
+.signin{height:52px;padding:0 24px;display:inline-flex;align-items:center;background:#fff;color:var(--ink);font-size:16px;font-weight:500;transition:background .3s var(--ease)}
+.signin:hover{background:#f1f1ef}
+.cta{white-space:nowrap;height:52px;padding:0 32px;background:var(--accent);color:#fff;font-size:16px;font-weight:500;display:inline-flex;align-items:center;transition:background .3s var(--ease),transform .2s var(--ease)}
+.cta:hover{background:var(--accent-h)}
+.cta:active{transform:scale(.98)}
+.hint{position:absolute;left:50%;bottom:18px;background:rgba(19,22,26,.62);padding:7px 12px;transform:translateX(-50%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#fff;z-index:3;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.45);transition:opacity .6s var(--ease);white-space:nowrap}
+.hint.gone{opacity:0}
+
+/* ---------- intro ---------- */
+.intro{text-align:center;padding:clamp(56px,6.4vw,92px) 0 clamp(40px,4.4vw,64px)}
+.used{display:flex;align-items:center;justify-content:center;gap:14px;font-size:17px;color:var(--muted)}
+.used::before,.used::after{content:"";height:1px;width:min(220px,18vw);background:linear-gradient(to var(--d,left),transparent,var(--line))}
+.used::after{--d:right}
+.avs{display:flex}
+.avs span{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px var(--paper);background:#333 center/cover;margin-left:-6px;transform:scale(0);animation:pop .5s var(--ease) forwards}
+.avs span:first-child{margin-left:0;background-image:url(assets/painting.webp);background-size:500%;background-position:45% 20%}
+.avs span:nth-child(2){background-image:url(assets/painting.webp);background-size:300%;animation-delay:.08s}
+.avs span:nth-child(3){background-image:url(assets/paper.webp);background-size:900%;animation-delay:.16s}
+.avs span:nth-child(4){background-image:url(assets/nightsky.webp);background-size:400%;animation-delay:.24s}
+@keyframes pop{to{transform:scale(1)}}
+.div{width:1px;height:16px;background:var(--line)}
+.h-serif{font-family:var(--serif);font-weight:340;font-variation-settings:"opsz" 72}
+.title{font-size:clamp(40px,4.7vw,68px);line-height:.92;letter-spacing:-.045em;margin-top:28px}
+.ln{display:block;overflow:hidden;padding-bottom:.06em}
+.ln>span{display:block;transform:translateY(105%);transition:transform 1s var(--ease)}
+.ln+.ln>span{transition-delay:.09s}
+.in .ln>span{transform:none}
+
+/* ticker strip */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;margin:0 -6px}
+.track{display:flex;width:max-content;animation:roll 26s linear infinite}
+.cell{width:224.5px;height:67px;border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;color:#6c7179;transition:color .3s var(--ease),background .3s var(--ease);flex:none}
+.cell:hover{color:var(--fg);background:#1b1e22}
+.cell svg{width:18px;height:18px}
+@keyframes roll{to{transform:translateX(calc(-224.5px * 7))}}
+.t1{font-weight:300;font-size:20px;letter-spacing:.02em}
+.t2{font-weight:600;font-size:19px;letter-spacing:-.03em}
+.t3{font-family:var(--serif);font-size:22px;font-style:italic;font-weight:400}
+.t4{font-size:13px;letter-spacing:.32em;font-weight:500}
+.t5{font-size:20px;font-weight:500;letter-spacing:-.02em}
+.t6{font-family:var(--serif);font-size:21px;font-weight:500;letter-spacing:-.03em}
+.t7{font-size:12px;letter-spacing:.22em;font-weight:600}
+.cell small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;opacity:.8}
+
+/* ---------- features ---------- */
+.feat{display:grid;grid-template-columns:1fr 43.5%;gap:clamp(30px,4vw,64px);padding:clamp(70px,10.4vw,150px) clamp(14px,3.2vw,46px) clamp(60px,7vw,100px)}
+.fcol{display:flex;flex-direction:column;min-height:100%}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);max-width:580px;height:52px;padding:6px;background:#23262c}
+.slab{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);background:#fff;transition:transform .55s var(--ease)}
+.tab{position:relative;z-index:1;color:#fff;font-size:14px;font-weight:500;transition:color .4s var(--ease)}
+.tab[aria-selected="true"]{color:var(--ink)}
+.tab .bar{position:absolute;left:14%;right:14%;bottom:-4px;height:1px;background:rgba(255,255,255,.35);opacity:0}
+.tab .bar b{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+.tab[aria-selected="true"] .bar{opacity:1}
+.fh{font-size:clamp(34px,3.75vw,54px);line-height:1.02;letter-spacing:-.04em;max-width:8.7em;margin-top:clamp(34px,4vw,56px)}
+.fp{font-size:17.5px;color:var(--muted);max-width:27.5em;margin-top:18px}
+.swap{transition:filter .35s var(--ease),transform .35s var(--ease),opacity .35s var(--ease)}
+.swap.out{filter:blur(6px);transform:translateY(14px);opacity:0}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:28px 32px;margin-top:auto;padding-top:48px;max-width:560px}
+.it svg{width:22px;height:22px;color:var(--gold)}
+.it b{display:block;font-size:16.5px;font-weight:500;margin-top:12px}
+.it span{font-size:14.5px;color:var(--muted)}
+.card{position:relative;min-height:clamp(340px,37.5vw,540px);overflow:hidden;perspective:900px}
+.card .pic{position:absolute;inset:-12px;background:url(assets/card.webp) center/cover;transition:transform .6s var(--ease)}
+.glass{position:absolute;top:22px;right:22px;width:54%;max-width:340px;padding:8px;border-radius:10px;background:rgba(255,255,255,.34);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(0,0,0,.18);transition:transform .6s var(--ease);transform-style:preserve-3d}
+.panel{background:#fff;color:var(--ink);border-radius:6px;padding:16px 14px 10px;position:relative}
+.panel .cap{position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bars{position:relative;display:grid;grid-template-columns:repeat(var(--n,7),1fr);gap:7px;align-items:end;height:150px;margin-top:10px}
+.bars i{display:block;border-radius:5px;background:#eceded;height:0;position:relative;transition:height .9s var(--ease),background .5s var(--ease)}
+.bars i.hl{background:var(--accent)}
+.bars i.hl::before{content:"";position:absolute;left:50%;top:9px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#fff}
+.bars i.hl::after{content:"";position:absolute;left:50%;top:21px;width:10px;height:1.5px;margin-left:-5px;background:rgba(255,255,255,.7)}
+.guide{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(255,255,255,.95);transition:bottom .9s var(--ease);filter:drop-shadow(0 0 1px rgba(0,0,0,.25))}
+.tag{position:absolute;left:0;top:-12px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:500;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.src{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.35}
+.bars i b{position:absolute;left:0;right:0;top:-17px;font-size:10px;font-weight:500;color:var(--ink);text-align:center;font-style:normal}
+.days{display:grid;grid-template-columns:repeat(var(--n,7),1fr);gap:7px;margin-top:8px;font-size:10.5px;color:var(--muted);text-align:center}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- night band ---------- */
+.band{position:relative;height:clamp(300px,31vw,460px);overflow:hidden;background:#eee8d8 url(assets/paper-sm.webp) center/cover;color:var(--ink)}
+.band .ui{position:absolute;inset:0;padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:2}
+.band .ui>*{pointer-events:auto}
+.bt{font-size:clamp(36px,4.4vw,64px);line-height:.98;letter-spacing:-.045em;background:rgba(238,232,216,.9);display:inline-block;padding:10px 18px 14px;margin-left:-18px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.bbot{align-self:stretch;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.bbot p{max-width:24em;font-size:16px;background:rgba(238,232,216,.9);padding:10px 14px;margin-left:-14px}
+.wbtn{height:52px;padding:0 32px;background:#fff;color:var(--ink);font-weight:500;display:inline-flex;align-items:center;transition:background .3s var(--ease),color .3s var(--ease)}
+.wbtn:hover{background:var(--gold);color:var(--ink)}
+.lbl{position:absolute;top:clamp(22px,3vw,40px);font-size:11px;letter-spacing:.14em;text-transform:uppercase;z-index:2;pointer-events:none;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.lbl{left:clamp(22px,3vw,40px)}
+.lbl.r{left:auto;right:clamp(22px,3vw,40px)}
+.bt{margin-top:0}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px clamp(14px,3.2vw,46px) 14px;font-size:13.5px;color:var(--muted)}
+.foot a:hover{color:var(--fg)}
+.disc{padding:0 clamp(14px,3.2vw,46px) 18px;font-size:12px;color:#6c7179;max-width:70em}
+
+
+/* ---------- demo player ---------- */
+.demo{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,4vw,64px);padding:clamp(40px,6vw,90px) clamp(14px,3.2vw,46px) clamp(70px,8vw,120px);border-top:1px solid var(--line)}
+.dt{font-size:clamp(34px,3.75vw,54px);line-height:1.02;letter-spacing:-.04em}
+.dp{font-size:17px;color:var(--muted);max-width:26em;margin-top:18px}
+.dbox{border:1px solid var(--line);display:flex;flex-direction:column;min-height:420px}
+.dtabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.dtab{height:48px;font-size:14px;font-weight:500;color:var(--muted);border-right:1px solid var(--line);position:relative;transition:color .3s var(--ease),background .3s var(--ease)}
+.dtab:last-child{border-right:0}
+.dtab:hover{color:var(--fg);background:#1b1e22}
+.dtab[aria-selected="true"]{color:var(--fg)}
+.dtab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--gold)}
+.dlog{list-style:none;flex:1;padding:22px 24px;display:flex;flex-direction:column;gap:16px;counter-reset:st}
+.dlog li{display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:15.5px;line-height:1.5;opacity:.28;transition:opacity .45s var(--ease),transform .45s var(--ease);transform:translateY(6px)}
+.dlog li::before{counter-increment:st;content:counter(st);width:24px;height:24px;border:1px solid var(--line);border-radius:50%;display:grid;place-content:center;font-size:12px;color:var(--muted);transition:background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease)}
+.dlog li.on{opacity:1;transform:none}
+.dlog li.on::before{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.dlog li.now{color:var(--fg)}
+.dctl{display:flex;align-items:center;gap:18px;padding:16px 24px;border-top:1px solid var(--line)}
+.dctl .cta{height:46px;padding:0 26px;background:var(--fg);color:var(--ink)}
+.dctl .cta:hover{background:var(--gold)}
+.dstat{font-size:13.5px;color:var(--muted)}
+@media (max-width:860px){.demo{grid-template-columns:1fr}.dtab{font-size:13px}}
+@media (max-width:860px){
+  .signin{display:none}
+  .brandbox,.cta{height:46px}.menu{width:40px;height:40px}
+  .feat{grid-template-columns:1fr}
+  .card{order:-1}
+  .cell{width:170px}
+  @keyframes roll{to{transform:translateX(calc(-170px * 7))}}
+  .lbl{display:none}
+}
+@media (max-width:480px){
+  .items{grid-template-columns:1fr}
+  .glass{width:66%}
+  .cta{padding:0 16px;font-size:15px}
+  .brandbox{width:auto;padding-right:3px}
+  .brandbox .word{font-size:20px;margin-right:10px}
+  .used{font-size:15px;gap:10px}
+  .used::before,.used::after{display:none}
+  .bbot{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  .track{animation:none}
+  .ln>span,.rv{transform:none!important;opacity:1!important;transition:none!important}
+  .avs span{animation:none;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header class="hero" id="hero">
+  <canvas id="heroGL" aria-label="A newspaper page of Friday's closing prices, torn open to show an oil painting of New York harbour at night. Move the pointer to tear it." role="img"></canvas>
+  <nav class="nav" aria-label="Main">
+    <div class="brandbox">
+      <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V12a9 9 0 0 1 9-9h9" fill="none" stroke="#13161a" stroke-width="2.2"/><path d="M9 21v-6a3 3 0 0 1 3-3h6" fill="none" stroke="#b8955a" stroke-width="2.2"/></svg>
+      <span class="word">Noctave</span>
+      <button class="menu" aria-label="Open menu"><i></i><i></i></button>
+    </div>
+    <div class="navr">
+      <a class="signin" href="#">Sign In</a>
+      <a class="cta" href="#demo">Run the Demo</a>
+    </div>
+  </nav>
+  <p class="hint" id="hint">Move to tear the page</p>
+</header>
+
+<section class="intro" id="intro">
+  <div class="used"><span class="avs" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="div"></span><span>For Robinhood Chain and Elysium</span></div>
+  <h1 class="title h-serif"><span class="ln"><span>After-Hours Rails</span></span><span class="ln"><span>for Tokenized Stocks</span></span></h1>
+</section>
+
+<div class="strip" aria-label="Markets you can trade">
+  <div class="track" id="track"></div>
+</div>
+
+<section class="feat" id="features">
+  <div class="fcol">
+    <div class="tabs rv" role="tablist" aria-label="Features" id="tabs">
+      <span class="slab" id="slab"></span>
+    </div>
+    <h2 class="fh h-serif swap rv" id="fh"></h2>
+    <p class="fp swap rv" id="fp"></p>
+    <div class="items swap" id="items"></div>
+  </div>
+  <div class="card rv" id="card">
+    <div class="pic" id="pic" role="img" aria-label="Detail of a night painting of the New York harbour"></div>
+    <div class="glass" id="glass">
+      <div class="panel">
+        <span class="cap" id="cap"></span>
+        <div class="bars" id="bars"><div class="guide" id="guide"><span class="tag" id="tag"></span></div></div>
+        <div class="days" id="days"></div>
+        <p class="src" id="src"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div>
+    <h2 class="dt h-serif" id="dt"><span class="ln"><span>Watch One Weekend</span></span><span class="ln"><span>Play Out</span></span></h2>
+    <p class="dp">Every line below is a transaction from a local run of the four contracts: mock tokens, a weekday-only NYSE calendar, 25 passing tests behind it. Pick an engine and press play.</p>
+  </div>
+  <div class="dbox">
+    <div class="dtabs" role="tablist" aria-label="Engines" id="dtabs"></div>
+    <ol class="dlog" id="dlog" aria-live="polite"></ol>
+    <div class="dctl"><button class="cta" id="play">Play</button><span class="dstat" id="dstat"></span></div>
+  </div>
+</section>
+
+<section class="band" id="band">
+  <canvas id="bandGL" aria-label="The closing-prices page torn away to a painted night sky" role="img"></canvas>
+  <span class="lbl r">After hours</span>
+  <div class="ui">
+    <h2 class="bt h-serif" id="bt"><span class="ln"><span>NYSE Closes.</span></span><span class="ln"><span>The Chain Doesn't.</span></span></h2>
+    <div class="bbot">
+      <p>NYSE is open 32.5 hours a week. These four contracts cover the other 135.5.</p>
+      <a class="wbtn" href="https://github.com/" id="repo">Read the Engine</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot"><span>© 2026 Noctave</span><span><a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Status</a></span></div>
+  <p class="disc">Noctave is a research prototype running on a local test chain with mock tokens. It is not deployed, not audited and not offered to anyone. Nothing here is investment advice or an offer of securities or derivatives. Charts come from the engine's own backtest and simulations, sources noted under each.</p>
+</footer>
+</div>
+
+<script>
+(() => {
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s) => document.querySelector(s);
+const ease = (t) => 1 - Math.pow(1 - t, 4);
+
+/* ======================= torn-paper shader ======================= */
+const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+const FRAG = `
+precision highp float;
+uniform vec2 uRes; uniform float uTime;
+uniform sampler2D uPaper, uUnder, uTop;
+uniform float uPaperA, uUnderA, uHasTop;
+uniform float uOpen, uBase, uSplit, uSplitX;
+uniform vec2 uPtr;
+uniform vec3 uT[18];
+uniform vec3 uCur;
+
+float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<4;i++){ v+=a*noise(p); p*=2.03; a*=.5; } return v; }
+float smax(float a, float b, float k){ float h=max(k-abs(a-b),0.)/k; return max(a,b)+h*h*k*.25; }
+
+// cover-fit a texture of aspect tA into the canvas (aspect A), height-normalised coords
+vec2 cover(vec2 p, float tA, float zoom, vec2 off){
+  float A=uRes.x/uRes.y; float k=max(A/tA,1.)*(1.+zoom);
+  return vec2((p.x+off.x)/(tA*k)+.5, .5-(p.y+off.y)/k);
+}
+
+void main(){
+  float A=uRes.x/uRes.y;
+  vec2 p=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+  vec2 hc=vec2(0.,-.03);
+
+  // ---- hole field: positive where the paper is torn away ----
+  float f=-1.;
+  if(uBase>.5 && uOpen>0.){
+    vec2 q=p-hc; q.x/=.86;
+    float r=.235*uOpen + (fbm(p*2.4+7.1)-.5)*.16*min(uOpen,1.);
+    f=r-length(q);
+  }
+  if(uSplit>.5){
+    float x=uSplitX + p.y*.12 + (fbm(vec2(p.y*2.2,3.7))-.5)*.34;
+    f=smax(f, p.x-x, .045);
+  }
+  for(int i=0;i<18;i++){ vec3 t=uT[i]; if(t.z>0.) f=smax(f, t.z-length(p-t.xy), .045); }
+  if(uCur.z>0.) f=smax(f, uCur.z-length(p-uCur.xy), .045);
+  f += (noise(p*13.)-.5)*.1 + (noise(p*42.)-.5)*.044 + (noise(p*120.)-.5)*.012;
+
+  // ---- layers ----
+  float tt=uTime;
+  vec2 flow=vec2(noise(p*1.5+tt*.05), noise(p*1.5+9.+tt*.05))-.5;
+  vec2 po=vec2(.012*sin(tt*6.2832/120.),0.) + flow*.012 + uPtr*.006;
+  vec3 paper=texture2D(uPaper, cover(p, uPaperA, .06, po)).rgb;
+  vec3 under=texture2D(uUnder, cover(p, uUnderA, .03, -uPtr*.008)).rgb;
+
+  float aa=1.5/uRes.y;
+  float w=mix(.007,.023,noise(p*9.+3.));
+  // paper outside the tear: lifted lip darkens, thin highlight before the core
+  float d=-f-w;
+  float lip=1.-.08*(1.-smoothstep(0.,.035,d));
+  float hi=.05*(1.-smoothstep(0.,.006,abs(d-.003)));
+  vec3 col=paper*lip+hi;
+  // torn white core with fibres
+  float fib=.965+.035*noise(p*vec2(260.,90.));
+  vec3 core=vec3(.984,.98,.965)*fib*mix(.9,1.,smoothstep(0.,w*.6,-f));
+  col=mix(col, core, smoothstep(-aa,aa,f+w));
+  // inside: painting in the paper's shadow
+  vec3 inside=under*mix(.42,1.,smoothstep(0.,.075,f));
+  float inH=smoothstep(-aa,aa,f);
+  col=mix(col, inside, inH);
+
+  // ---- top object (coin) ----
+  if(uHasTop>.5){
+    float app=smoothstep(.5,.8,uOpen);
+    vec2 c=hc+vec2(.045,-.165)+vec2(0.,.05*(1.-smoothstep(.5,1.,uOpen)));
+    float s=.32;
+    vec2 u=(p-c)/s+.5;
+    // soft shadow on the paper
+    float sh=0.;
+    for(int i=0;i<4;i++){ vec2 o=vec2(float(i-1)*.006,float(i/2)*.006-.003); vec2 su=(p-c-vec2(.014,-.022)+o)/s+.5;
+      if(su.x>0.&&su.x<1.&&su.y>0.&&su.y<1.) sh+=texture2D(uTop,vec2(su.x,1.-su.y)).a*.25; }
+    col*=1.-.42*sh*(1.-inH)*app;
+    if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){
+      vec4 t=texture2D(uTop,vec2(u.x,1.-u.y));
+      vec3 tc=t.rgb*mix(1.,.62,inH);
+      col=mix(col, tc, t.a*app);
+    }
+  }
+  col+=(hash(gl_FragCoord.xy+fract(tt)*100.)-.5)*.018;
+  gl_FragColor=vec4(col,1.);
+}`;
+
+function loadTex(gl, src){
+  return new Promise((res, rej) => {
+    const img = new Image(); img.crossOrigin = "anonymous"; img.decoding = "async";
+    img.onload = () => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      res({ t, a: img.width / img.height });
+    };
+    img.onerror = rej; img.src = src;
+  });
+}
+
+function tearable(canvas, o){
+  const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false });
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); gl.useProgram(pr);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = (n) => gl.getUniformLocation(pr, n);
+  const u = { res: U("uRes"), time: U("uTime"), paper: U("uPaper"), under: U("uUnder"), top: U("uTop"), pa: U("uPaperA"), ua: U("uUnderA"), hasTop: U("uHasTop"), open: U("uOpen"), base: U("uBase"), split: U("uSplit"), splitX: U("uSplitX"), ptr: U("uPtr"), t: U("uT"), cur: U("uCur") };
+
+  const tears = [];  // {x,y,r,born,life}
+  const T = new Float32Array(18 * 3);
+  let ptr = { x: 0, y: 0, tx: 0, ty: 0 }, cur = null, last = null, visible = false, ready = false, t0 = 0, raf = 0, W = 0, H = 0;
+  let sweep0 = 0;
+
+  const size = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5), r = canvas.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width * dpr)); H = Math.max(1, Math.round(r.height * dpr));
+    canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H);
+  };
+  const toP = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left - r.width / 2) / r.height, y: -(e.clientY - r.top - r.height / 2) / r.height, nx: (e.clientX - r.left) / r.width * 2 - 1, ny: (e.clientY - r.top) / r.height * 2 - 1 }; };
+
+  canvas.addEventListener("pointermove", (e) => {
+    const p = toP(e); cur = p; ptr.tx = p.nx; ptr.ty = -p.ny; o.onMove && o.onMove();
+    if (RM) return;
+    if (!last || Math.hypot(p.x - last.x, p.y - last.y) > 0.055) {
+      tears.push({ x: p.x, y: p.y, r: 0.085 + Math.random() * 0.03, born: performance.now(), life: o.tearLife });
+      if (tears.length > 18) tears.shift();
+      last = p;
+    }
+    kick();
+  });
+  canvas.addEventListener("pointerleave", () => { cur = null; last = null; });
+  canvas.addEventListener("pointerdown", (e) => { if (RM) return; const p = toP(e); tears.push({ x: p.x, y: p.y, r: 0.17, born: performance.now(), life: 4200 }); if (tears.length > 18) tears.shift(); kick(); });
+
+  function frame(now){
+    raf = 0;
+    if (!ready || !visible) return;
+    const t = (now - t0) / 1000;
+    ptr.x += (ptr.tx - ptr.x) * 0.06; ptr.y += (ptr.ty - ptr.y) * 0.06;
+    let open = 1;
+    if (!RM && o.base) { const k = Math.min(1, Math.max(0, (t - 0.35) / 1.5)); open = k <= 0 ? 0 : ease(k) * (1 + 0.06 * Math.sin(Math.PI * k)); }
+    let splitX = o.splitTarget * (W / H);
+    if (o.split && !RM) { const k = Math.min(1, Math.max(0, (now - sweep0) / 1600)); splitX = (W / H) * (0.5 + 0.35 + (o.splitTarget - 0.85) * ease(k)); }
+    T.fill(0);
+    for (let i = tears.length - 1; i >= 0; i--) { const a = (now - tears[i].born) / tears[i].life; if (a >= 1) tears.splice(i, 1); }
+    tears.forEach((tr, i) => { const a = (now - tr.born) / tr.life; const g = Math.min(1, a / 0.07); const s = a < 0.07 ? g * g * (3 - 2 * g) : 1 - (((a - 0.07) / 0.93) ** 2 * (3 - 2 * ((a - 0.07) / 0.93))); T[i * 3] = tr.x; T[i * 3 + 1] = tr.y; T[i * 3 + 2] = tr.r * s; });
+    gl.uniform2f(u.res, W, H); gl.uniform1f(u.time, RM ? 0 : t);
+    gl.uniform1f(u.open, open); gl.uniform1f(u.base, o.base ? 1 : 0); gl.uniform1f(u.split, o.split ? 1 : 0); gl.uniform1f(u.splitX, splitX);
+    gl.uniform2f(u.ptr, ptr.x, ptr.y); gl.uniform3fv(u.t, T);
+    gl.uniform3f(u.cur, cur ? cur.x : 0, cur ? cur.y : 0, cur && !RM ? 0.075 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!RM) kick();
+  }
+  function kick(){ if (!raf && visible && ready) raf = requestAnimationFrame(frame); }
+
+  Promise.all([loadTex(gl, o.paper), loadTex(gl, o.under), o.top ? loadTex(gl, o.top) : Promise.resolve(null)]).then(([p, un, tp]) => {
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.t); gl.uniform1i(u.paper, 0); gl.uniform1f(u.pa, p.a);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, un.t); gl.uniform1i(u.under, 1); gl.uniform1f(u.ua, un.a);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tp ? tp.t : p.t); gl.uniform1i(u.top, 2); gl.uniform1f(u.hasTop, tp ? 1 : 0);
+    size(); ready = true; t0 = performance.now(); sweep0 = t0; canvas.style.background = "none"; kick();
+  }).catch(() => { canvas.remove(); });
+
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { if (o.split && sweep0 && performance.now() - sweep0 > 5000 && !o.swept) { sweep0 = performance.now(); } o.swept = true; kick(); } }).observe(canvas);
+  new ResizeObserver(() => { if (ready) { size(); kick(); } }).observe(canvas);
+  return { kick };
+}
+
+try {
+  tearable($("#heroGL"), { paper: "assets/paper.webp", under: "assets/painting.webp", base: true, tearLife: 2800, onMove: () => $("#hint").classList.add("gone") });
+  tearable($("#bandGL"), { paper: "assets/paper.webp", under: "assets/nightsky.webp", split: true, splitTarget: 0.6 - 0.5, tearLife: 3600 });
+} catch (e) { console.warn("WebGL unavailable", e); }
+
+/* ======================= ticker strip ======================= */
+const G = {
+  ring: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>',
+  hex: '<svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  rise: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 15l4-4 2.5 2.5L17 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  bars: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 7v10M10 7v10M12 7v10M15 7v10M17 7v10" stroke="currentColor" stroke-width="1.2"/></svg>',
+  link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+};
+const CELLS = [
+  `${G.ring}<span class="t1">sNVDA</span><small>Stock token</small>`,
+  `${G.hex}<span class="t2">HYPE</span><small>Perp</small>`,
+  `${G.rise}<span class="t3">stsla</span>`,
+  `<span class="t4">USDG</span>`,
+  `<span class="t5">sAAPL</span><small>Stock token</small>`,
+  `${G.bars}<span class="t7">NYSE CALENDAR</span>`,
+  `${G.link}<span class="t6">elysium</span>`,
+];
+$("#track").innerHTML = [0, 1, 2].map(() => CELLS.map((c) => `<div class="cell">${c}</div>`).join("")).join("");
+
+/* ======================= features ======================= */
+const IC = {
+  a: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19h16M7 15l3-4 3 2 4-6"/></svg>',
+  b: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+  c: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>',
+  d: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16"/><path d="M4 10h16M10 4v16"/></svg>',
+};
+// Chart numbers come from the engine: scripts/backtest.mjs, scripts/squeeze-sim.cjs, scripts/demo.cjs
+const TABS = [
+  { name: "Weekend", h: "Trade on Saturday, true up on Monday",
+    p: "Swap a stock token while NYSE is closed. Both sides lock a small margin, and when Monday's opening print lands, part of the gap is settled from it. Never more than what was locked.",
+    items: [["Instant delivery", "Tokens move at the perp mark"], ["Locked margin", "Alpha x collar x notional"], ["Bonded print", "30 minutes to challenge"], ["Zero-sum", "Escrow always ends empty"]],
+    cap: "Spread a maker needs, NVDA", labels: ["α 0", "α .25", "α .5", "α .75", "α 1"], vals: [1.58, 1.20, 0.81, 0.43, 0.04], fmt: (v) => v.toFixed(2) + "%", hl: 2, tag: "Alpha 50 %", src: "111 weekend and holiday gaps, last 2 years, if every taker is informed. Collar 8 %." },
+  { name: "Recall", h: "Recalls that don't close your short",
+    p: "When a lender wants shares back, a rate auction finds a new lender first. The short is only bought in if nobody will lend under the cap.",
+    items: [["Per-loan slots", "Lenders set their rate"], ["Capped auction", "max(1.5x, +3 %)"], ["Atomic swap", "New lender in one tx"], ["Buy-in last", "After 2 more sessions"]],
+    cap: "Shorts kept when 5 lenders recall", labels: ["0 standby", "2 standby", "5 standby", "5, 2 greedy"], vals: [0, 2, 5, 3], fmt: (v) => v + " of 5", hl: 2, tag: "Classic lending: 0 of 5", src: "Squeeze simulation on the RecallRelay contract. Greedy = asks above the cap, so cannot bid." },
+  { name: "Freeze", h: "No fire sales at 2 a.m.",
+    p: "If a loan breaks while NYSE is closed, the collateral is frozen and hedged with a short perp on Elysium. It is sold at the next open, never under the perp mark minus 1 %.",
+    items: [["Freeze, don't dump", "Collateral locked off-hours"], ["Perp hedge", "Value fixed at entry"], ["Dutch auction", "Open + 15 minutes"], ["Repay anytime", "Borrower can thaw"]],
+    cap: "Lender recovery, % of frozen value", labels: ["Frozen V", "Freeze", "2 a.m. dump"], vals: [100, 99.1, 85], fmt: (v) => v + "%", hl: 1, tag: "$0 bad debt", src: "Demo run: $155 Saturday mark, $146 Monday open. The dump row assumes 15 % slippage on a thin DEX." },
+  { name: "Lien", h: "Margin on Elysium, shares stay home",
+    p: "Lock stock tokens on Robinhood Chain and get perp margin on Elysium. Nothing is bridged. Only a conditional claim crosses, after a dispute window.",
+    items: [["No bridge", "Shares never move"], ["Haircut credit", "25 % in the MVP"], ["Seize claims", "Only after a liquidation"], ["Dispute window", "Bonded, challengeable"]],
+    cap: "20 sNVDA locked at $180", labels: ["Locked", "Credit", "Seized", "Returned"], vals: [3600, 2700, 2268, 1332], fmt: (v) => "$" + v.toLocaleString("en-US"), hl: 1, tag: "Shares moved: 0", src: "Demo run: HYPE short, +18 % move, liquidated. 12.6 sNVDA seized, 7.4 returned." },
+];
+const tabsEl = $("#tabs"), slab = $("#slab");
+tabsEl.insertAdjacentHTML("beforeend", TABS.map((t, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" data-i="${i}">${t.name}<span class="bar"><b></b></span></button>`).join(""));
+const bars = $("#bars");
+bars.insertAdjacentHTML("afterbegin", "<i></i>".repeat(7));
+let cur = -1, auto = !RM, hover = false, prog = 0, lastT = 0;
+
+function setTab(i, first = false){
+  if (i === cur) return;
+  cur = i; prog = 0;
+  const t = TABS[i];
+  slab.style.transform = `translateX(${i * 100}%)`;
+  tabsEl.querySelectorAll(".tab").forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.querySelector("b").style.transform = "scaleX(0)"; });
+  const fill = () => {
+    $("#fh").textContent = t.h; $("#fp").textContent = t.p;
+    $("#items").innerHTML = t.items.map(([x, d], k) => `<div class="it">${IC["abcd"[k]]}<b>${x}</b><span>${d}</span></div>`).join("");
+  };
+  const sw = [$("#fh"), $("#fp"), $("#items")];
+  if (first || RM) fill();
+  else { sw.forEach((e) => e.classList.add("out")); setTimeout(() => { fill(); sw.forEach((e) => e.classList.remove("out")); }, 350); }
+  const n = t.vals.length, max = Math.max(...t.vals);
+  bars.style.setProperty("--n", n); $("#days").style.setProperty("--n", n);
+  bars.querySelectorAll("i").forEach((b, k) => {
+    const on = k < n;
+    b.style.display = on ? "" : "none";
+    if (!on) return;
+    b.style.transitionDelay = `${k * 45}ms`;
+    b.style.height = Math.max(2, (t.vals[k] / max) * 68) + "%";
+    b.classList.toggle("hl", k === t.hl);
+    b.innerHTML = `<b>${t.fmt(t.vals[k])}</b>`;
+  });
+  $("#days").innerHTML = t.labels.map((l) => `<span>${l}</span>`).join("");
+  $("#guide").style.bottom = 92 + "%"; $("#tag").textContent = t.tag;
+  $("#cap").textContent = t.cap; $("#src").textContent = t.src;
+}
+tabsEl.addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (!b) return; auto = false; tabsEl.querySelectorAll(".tab b").forEach((x) => (x.style.transform = "scaleX(0)")); setTab(+b.dataset.i); });
+tabsEl.addEventListener("mouseenter", () => (hover = true));
+tabsEl.addEventListener("mouseleave", () => (hover = false));
+function loop(now){
+  const dt = lastT ? now - lastT : 0; lastT = now;
+  if (auto && !hover && featVisible) {
+    prog += dt / 4200;
+    const b = tabsEl.querySelector(`.tab[data-i="${cur}"] b`); if (b) b.style.transform = `scaleX(${Math.min(1, prog)})`;
+    if (prog >= 1) setTab((cur + 1) % TABS.length);
+  }
+  requestAnimationFrame(loop);
+}
+let featVisible = false;
+setTab(0, true); requestAnimationFrame(loop);
+
+// card parallax and tilt
+const card = $("#card"), pic = $("#pic"), glass = $("#glass");
+if (!RM) card.addEventListener("pointermove", (e) => {
+  const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  pic.style.transform = `translate(${-x * 20}px, ${-y * 20}px)`;
+  glass.style.transform = `translate(${x * 28}px, ${y * 28}px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+});
+card.addEventListener("pointerleave", () => { pic.style.transform = ""; glass.style.transform = ""; });
+
+
+/* ======================= demo player ======================= */
+const DEMO = {"steps": [{"engine": "weekend", "text": "Saturday: NYSE is closed. The NVDA perp mark is $180."}, {"engine": "weekend", "text": "A holder sells 50 sNVDA now at $179.46 (P0 $180 minus 0.30 %). Both sides lock $360 correction margin (alpha 50 %, collar 8 %)."}, {"engine": "weekend", "text": "Monday: the opening print is $171 (-5 %). A bonded reporter posts it; 30 minutes for anyone to challenge."}, {"engine": "weekend", "text": "Settled: the seller pays the buyer $225 (50 % of the 5 % gap). The holder gets $135 of margin back. The shares delivered on Saturday never move again."}, {"engine": "recall", "text": "A short seller borrows 20 sNVDA at 4 % a year and posts $5,400 USDG (150 %)."}, {"engine": "recall", "text": "The lender recalls. Instead of a forced buy-in, an auction runs to the next session close. Bids must be at most 7.00 %."}, {"engine": "recall", "text": "A standby lender bids 5.20 %."}, {"engine": "recall", "text": "Done in one transaction: the old lender gets 20 sNVDA back, the loan moves to the standby lender at 5.20 %, and the short stays open."}, {"engine": "freeze", "text": "A borrower posts 100 sNVDA ($18,000) and borrows $12,600 USDG (70 %)."}, {"engine": "freeze", "text": "Saturday 2 a.m.: the perp mark falls to $155, health drops below 1. No dump: the position freezes and a short perp hedge opens on Elysium at $155. Frozen value V = $15,500."}, {"engine": "freeze", "text": "Monday it opens at $146. At open + 15 min a Dutch auction sells the collateral for $14,454 (floor: mark - 1 %), and the hedge earns $900."}, {"engine": "freeze", "text": "Lender recovers $13,246.28 (debt + 5 % penalty). Borrower gets $2,107.73 back. Bad debt: $0."}, {"engine": "lien", "text": "On Robinhood Chain a holder locks 20 sNVDA ($3,600) in LienBox. The shares never leave."}, {"engine": "lien", "text": "A bonded relayer reports the lock to Elysium; after the 1-hour dispute window the engine grants $2,700 credit (25 % haircut)."}, {"engine": "lien", "text": "The holder shorts 300 HYPE ($12,000) as a hedge, without selling a single share."}, {"engine": "lien", "text": "HYPE jumps 18 % and equity falls under maintenance. The position is closed; the liquidator covers the $2,160 deficit and receives a seize claim for 12.60 sNVDA."}, {"engine": "lien", "text": "After the dispute window LienBox hands 12.60 sNVDA to the liquidator and returns 7.40 to the holder."}]};
+const ENG = [["weekend", "Weekend"], ["recall", "Recall"], ["freeze", "Freeze"], ["lien", "Lien"]];
+const dtabs = $("#dtabs"), dlog = $("#dlog"), play = $("#play"), dstat = $("#dstat");
+let dEng = "weekend", dTimer = 0, dStep = 0;
+dtabs.innerHTML = ENG.map(([k, n]) => `<button class="dtab" role="tab" data-k="${k}" aria-selected="${k === dEng}">${n}</button>`).join("");
+function dRender(){
+  clearTimeout(dTimer); dStep = 0;
+  const steps = DEMO.steps.filter((x) => x.engine === dEng);
+  dlog.innerHTML = steps.map((x) => `<li>${x.text.replace(/</g, "&lt;")}</li>`).join("");
+  play.textContent = "Play"; dstat.textContent = `${steps.length} steps`;
+}
+function dNext(){
+  const li = dlog.querySelectorAll("li");
+  li.forEach((x) => x.classList.remove("now"));
+  if (dStep >= li.length) { play.textContent = "Replay"; dstat.textContent = "Finished. Same result on every run."; return; }
+  li[dStep].classList.add("on", "now"); dStep++;
+  dstat.textContent = `Step ${dStep} of ${li.length}`;
+  dTimer = setTimeout(dNext, RM ? 0 : 1500);
+}
+dtabs.addEventListener("click", (e) => { const b = e.target.closest(".dtab"); if (!b) return; dEng = b.dataset.k; dtabs.querySelectorAll(".dtab").forEach((x) => x.setAttribute("aria-selected", x === b)); dRender(); });
+play.addEventListener("click", () => { if (play.textContent !== "Play" || dStep) dRender(); play.textContent = "Playing"; dNext(); });
+dRender();
+
+/* ======================= reveals ======================= */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.25 });
+[$("#intro"), $("#bt"), $("#dt")].forEach((el) => io.observe(el));
+document.querySelectorAll("#features .rv").forEach((el, i) => { el.style.transitionDelay = `${i * 70}ms`; io.observe(el); });
+new IntersectionObserver(([e]) => (featVisible = e.isIntersecting), { threshold: 0.2 }).observe($("#features"));
+})();
+</script>
+</body>
+</html>

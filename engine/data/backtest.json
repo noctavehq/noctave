@@ -1,0 +1,231 @@
+{
+  "collar": 0.08,
+  "generatedFrom": "Yahoo Finance daily, 2y",
+  "tickers": {
+    "NVDA": {
+      "weekends": 111,
+      "meanAbsGap": 0.01581262353712968,
+      "p95AbsGap": 0.04430748487004073,
+      "worst": {
+        "g": -0.1249473613485081,
+        "date": "2025-01-27"
+      },
+      "beyondCollar": 1,
+      "byAlpha": {
+        "0": {
+          "meanUncovered": 0.01581262353712968,
+          "p95Uncovered": 0.04430748487004073,
+          "marginPerSide": 0
+        },
+        "1": {
+          "meanUncovered": 0.0004049311833198928,
+          "p95Uncovered": 0,
+          "marginPerSide": 0.08
+        },
+        "0.25": {
+          "meanUncovered": 0.011960700448677239,
+          "p95Uncovered": 0.03323061365253055,
+          "marginPerSide": 0.02
+        },
+        "0.5": {
+          "meanUncovered": 0.008108777360224787,
+          "p95Uncovered": 0.022153742435020364,
+          "marginPerSide": 0.04
+        },
+        "0.75": {
+          "meanUncovered": 0.00425685427177234,
+          "p95Uncovered": 0.011076871217510179,
+          "marginPerSide": 0.06
+        }
+      }
+    },
+    "TSLA": {
+      "weekends": 112,
+      "meanAbsGap": 0.018863970111977803,
+      "p95AbsGap": 0.06536354832402498,
+      "worst": {
+        "g": -0.09701691691229732,
+        "date": "2026-12-07"
+      },
+      "beyondCollar": 2,
+      "byAlpha": {
+        "0": {
+          "meanUncovered": 0.018863970111977803,
+          "p95Uncovered": 0.06536354832402498,
+          "marginPerSide": 0
+        },
+        "1": {
+          "meanUncovered": 0.00018432309191255804,
+          "p95Uncovered": 0,
+          "marginPerSide": 0.08
+        },
+        "0.25": {
+          "meanUncovered": 0.014194058356961496,
+          "p95Uncovered": 0.04902266124301874,
+          "marginPerSide": 0.02
+        },
+        "0.5": {
+          "meanUncovered": 0.009524146601945182,
+          "p95Uncovered": 0.03268177416201249,
+          "marginPerSide": 0.04
+        },
+        "0.75": {
+          "meanUncovered": 0.0048542348469288715,
+          "p95Uncovered": 0.016340887081006242,
+          "marginPerSide": 0.06
+        }
+      }
+    },
+    "AAPL": {
+      "weekends": 112,
+      "meanAbsGap": 0.007962506463068467,
+      "p95AbsGap": 0.024113857796998612,
+      "worst": {
+        "g": 0.06707044640064291,
+        "date": "2025-04-14"
+      },
+      "beyondCollar": 0,
+      "byAlpha": {
+        "0": {
+          "meanUncovered": 0.007962506463068467,
+          "p95Uncovered": 0.024113857796998612,
+          "marginPerSide": 0
+        },
+        "1": {
+          "meanUncovered": 0,
+          "p95Uncovered": 0,
+          "marginPerSide": 0.08
+        },
+        "0.25": {
+          "meanUncovered": 0.005971879847301347,
+          "p95Uncovered": 0.01808539334774896,
+          "marginPerSide": 0.02
+        },
+        "0.5": {
+          "meanUncovered": 0.003981253231534233,
+          "p95Uncovered": 0.012056928898499306,
+          "marginPerSide": 0.04
+        },
+        "0.75": {
+          "meanUncovered": 0.0019906266157671162,
+          "p95Uncovered": 0.006028464449249652,
+          "marginPerSide": 0.06
+        }
+      }
+    },
+    "AMZN": {
+      "weekends": 112,
+      "meanAbsGap": 0.011008356599494206,
+      "p95AbsGap": 0.03678943651310852,
+      "worst": {
+        "g": 0.09142240432234884,
+        "date": "2025-05-12"
+      },
+      "beyondCollar": 1,
+      "byAlpha": {
+        "0": {
+          "meanUncovered": 0.011008356599494206,
+          "p95Uncovered": 0.03678943651310852,
+          "marginPerSide": 0
+        },
+        "1": {
+          "meanUncovered": 0.00010198575287811464,
+          "p95Uncovered": 0,
+          "marginPerSide": 0.08
+        },
+        "0.25": {
+          "meanUncovered": 0.00828176388784019,
+          "p95Uncovered": 0.027592077384831392,
+          "marginPerSide": 0.02
+        },
+        "0.5": {
+          "meanUncovered": 0.005555171176186161,
+          "p95Uncovered": 0.01839471825655426,
+          "marginPerSide": 0.04
+        },
+        "0.75": {
+          "meanUncovered": 0.0028285784645321397,
+          "p95Uncovered": 0.00919735912827713,
+          "marginPerSide": 0.06
+        }
+      }
+    },
+    "META": {
+      "weekends": 112,
+      "meanAbsGap": 0.010867158298635344,
+      "p95AbsGap": 0.03139617727987421,
+      "worst": {
+        "g": 0.06486184291582589,
+        "date": "2025-05-12"
+      },
+      "beyondCollar": 0,
+      "byAlpha": {
+        "0": {
+          "meanUncovered": 0.010867158298635344,
+          "p95Uncovered": 0.03139617727987421,
+          "marginPerSide": 0
+        },
+        "1": {
+          "meanUncovered": 0,
+          "p95Uncovered": 0,
+          "marginPerSide": 0.08
+        },
+        "0.25": {
+          "meanUncovered": 0.00815036872397651,
+          "p95Uncovered": 0.02354713295990566,
+          "marginPerSide": 0.02
+        },
+        "0.5": {
+          "meanUncovered": 0.005433579149317672,
+          "p95Uncovered": 0.015698088639937106,
+          "marginPerSide": 0.04
+        },
+        "0.75": {
+          "meanUncovered": 0.002716789574658836,
+          "p95Uncovered": 0.007849044319968551,
+          "marginPerSide": 0.06
+        }
+      }
+    },
+    "MSFT": {
+      "weekends": 112,
+      "meanAbsGap": 0.007955857625381525,
+      "p95AbsGap": 0.024552426476454964,
+      "worst": {
+        "g": -0.045151528854663725,
+        "date": "2025-01-27"
+      },
+      "beyondCollar": 0,
+      "byAlpha": {
+        "0": {
+          "meanUncovered": 0.007955857625381525,
+          "p95Uncovered": 0.024552426476454964,
+          "marginPerSide": 0
+        },
+        "1": {
+          "meanUncovered": 0,
+          "p95Uncovered": 0,
+          "marginPerSide": 0.08
+        },
+        "0.25": {
+          "meanUncovered": 0.005966893219036145,
+          "p95Uncovered": 0.018414319857341224,
+          "marginPerSide": 0.02
+        },
+        "0.5": {
+          "meanUncovered": 0.003977928812690762,
+          "p95Uncovered": 0.012276213238227482,
+          "marginPerSide": 0.04
+        },
+        "0.75": {
+          "meanUncovered": 0.001988964406345381,
+          "p95Uncovered": 0.00613810661911374,
+          "marginPerSide": 0.06
+        }
+      }
+    }
+  },
+  "suspectExcluded": [
+    "NVDA 2026-11-23 33.07%"
+  ]
+}

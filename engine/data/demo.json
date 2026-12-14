@@ -1,0 +1,74 @@
+{
+  "generated": "2026-12-14T01:28:43.908Z",
+  "note": "Local Hardhat run with mock tokens and a synthetic calendar.",
+  "steps": [
+    {
+      "engine": "weekend",
+      "text": "Saturday: NYSE is closed. The NVDA perp mark is $180."
+    },
+    {
+      "engine": "weekend",
+      "text": "A holder sells 50 sNVDA now at $179.46 (P0 $180 minus 0.30 %). Both sides lock $360 correction margin (alpha 50 %, collar 8 %)."
+    },
+    {
+      "engine": "weekend",
+      "text": "Monday: the opening print is $171 (-5 %). A bonded reporter posts it; 30 minutes for anyone to challenge."
+    },
+    {
+      "engine": "weekend",
+      "text": "Settled: the seller pays the buyer $225 (50 % of the 5 % gap). The holder gets $135 of margin back. The shares delivered on Saturday never move again."
+    },
+    {
+      "engine": "recall",
+      "text": "A short seller borrows 20 sNVDA at 4 % a year and posts $5,400 USDG (150 %)."
+    },
+    {
+      "engine": "recall",
+      "text": "The lender recalls. Instead of a forced buy-in, an auction runs to the next session close. Bids must be at most 7.00 %."
+    },
+    {
+      "engine": "recall",
+      "text": "A standby lender bids 5.20 %."
+    },
+    {
+      "engine": "recall",
+      "text": "Done in one transaction: the old lender gets 20 sNVDA back, the loan moves to the standby lender at 5.20 %, and the short stays open."
+    },
+    {
+      "engine": "freeze",
+      "text": "A borrower posts 100 sNVDA ($18,000) and borrows $12,600 USDG (70 %)."
+    },
+    {
+      "engine": "freeze",
+      "text": "Saturday 2 a.m.: the perp mark falls to $155, health drops below 1. No dump: the position freezes and a short perp hedge opens on Elysium at $155. Frozen value V = $15,500."
+    },
+    {
+      "engine": "freeze",
+      "text": "Monday it opens at $146. At open + 15 min a Dutch auction sells the collateral for $14,454 (floor: mark - 1 %), and the hedge earns $900."
+    },
+    {
+      "engine": "freeze",
+      "text": "Lender recovers $13,246.28 (debt + 5 % penalty). Borrower gets $2,107.73 back. Bad debt: $0."
+    },
+    {
+      "engine": "lien",
+      "text": "On Robinhood Chain a holder locks 20 sNVDA ($3,600) in LienBox. The shares never leave."
+    },
+    {
+      "engine": "lien",
+      "text": "A bonded relayer reports the lock to Elysium; after the 1-hour dispute window the engine grants $2,700 credit (25 % haircut)."
+    },
+    {
+      "engine": "lien",
+      "text": "The holder shorts 300 HYPE ($12,000) as a hedge, without selling a single share."
+    },
+    {
+      "engine": "lien",
+      "text": "HYPE jumps 18 % and equity falls under maintenance. The position is closed; the liquidator covers the $2,160 deficit and receives a seize claim for 12.60 sNVDA."
+    },
+    {
+      "engine": "lien",
+      "text": "After the dispute window LienBox hands 12.60 sNVDA to the liquidator and returns 7.40 to the holder."
+    }
+  ]
+}
