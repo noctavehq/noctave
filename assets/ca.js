@@ -1,4 +1,4 @@
-/* The the token contract address in the top bar, once the owner saves it in the studio (/studio). Until then the chip says "Coming soon". */
+/* The token contract address in the top bar, once the owner saves it in the studio (/studio). Until then the chip says "Coming soon". */
 (() => {
   const chip = document.getElementById("caChip"); if (!chip) return;
   fetch("/api/token", { cache: "no-cache" }).then((r) => r.ok && r.json()).then((t) => {
@@ -26,7 +26,7 @@
     const label = (x) => kinds[x.tx.toLowerCase()] === "buyback" ? "Buyback and burn" : kinds[x.tx.toLowerCase()] ? "Supply burn" : "Burn from wallet";
     document.getElementById("bnTotal").textContent = n(b.total);
     document.getElementById("bnPct").textContent = b.pctOfSupply != null ? `${Number(b.pctOfSupply).toFixed(2)}%` : "—";
-    document.getElementById("bnList").innerHTML = (b.txs || []).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><span class="bn-what">${label(x)}</span><b>${n(x.amount)} the token</b><span class="bn-when">${esc(x.t.slice(0, 16).replace("T", " "))} UTC · ${esc(x.tx.slice(0, 10))}…</span></a></li>`).join("");
+    document.getElementById("bnList").innerHTML = (b.txs || []).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><span class="bn-what">${label(x)}</span><b>${n(x.amount)} ${sym}</b><span class="bn-when">${esc(x.t.slice(0, 16).replace("T", " "))} UTC · ${esc(x.tx.slice(0, 10))}…</span></a></li>`).join("");
     sec.hidden = false;
   }
 })();
