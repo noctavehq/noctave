@@ -27,6 +27,7 @@ const S = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : { step
 const save = () => fs.writeFileSync(OUT, JSON.stringify({ ...S, updated: new Date().toISOString() }, null, 2));
 let W;
 async function tx(p) { return (await (await p).wait()).hash; }
+const recent = async () => Math.max(0, (await ethers.provider.getBlockNumber()) - 3_000_000); // RPC caps log queries at 10M blocks
 const now = async () => (await ethers.provider.getBlock("latest")).timestamp;
 const hm = (t) => new Date(t * 1000).toISOString().slice(11, 16) + " UTC";
 
@@ -114,9 +115,10 @@ async function main() {
       return { tx: h, data: { p1: p.px }, text: `The test session opens. A bonded reporter posts AMZN's latest real quote, ${usd(p.px)}, as the opening print (${((p.px / S.done["w-trade"].p0 - 1) * 100).toFixed(2)} % from the trade). Anyone can challenge it for 30 minutes.` };
     }))) return;
     await step("weekend", "w-settle", async () => (await now()) >= Date.parse(S.done["w-print"].at) / 1000 + 31 * MIN ? true : "30-minute challenge window", async () => {
-      await tx(print.finalize(AMZN, 0));
-      const id = S.done["w-trade"].trade, h = await tx(swap.settle(id));
-      const ev = (await swap.queryFilter(swap.filters.Settled(id)))[0].args;
+      if (!(await print.reports(AMZN, 0)).final_) await tx(print.finalize(AMZN, 0));
+      const id = S.done["w-trade"].trade;
+      if (!(await swap.trades(id)).settled) await tx(swap.settle(id));
+      const log = (await swap.queryFilter(swap.filters.Settled(id), await recent()))[0], ev = log.args, h = log.transactionHash;
       return { tx: h, text: `No challenge, the print is final. Settled: ${ev.payer === W.maker.address ? "the buyer" : "the seller"} pays ${usd(ev.correction)}, half the move, out of the locked margin; each side's unused margin goes back.` };
     });
   })();

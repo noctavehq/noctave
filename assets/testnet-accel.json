@@ -47,6 +47,38 @@
       "text": "A borrower posts 1 testnet AMZN and borrows $177.24 (70 %). Stress input before the open: a $217.75 mark (-14 %; AMZN did not fall). Health drops below 1, the loan freezes instead of being sold, and a hedge opens at $217.75.",
       "tx": "0x28df1a35327b826bf162df570255b3d43097066b0c3cf777d383a761fab6fc3a",
       "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0x28df1a35327b826bf162df570255b3d43097066b0c3cf777d383a761fab6fc3a"
+    },
+    {
+      "desk": "weekend",
+      "id": "w-print",
+      "at": "2026-12-14T08:30:43.440Z",
+      "text": "The test session opens. A bonded reporter posts AMZN's latest real quote, $253.20, as the opening print (0.00 % from the trade). Anyone can challenge it for 30 minutes.",
+      "tx": "0xcec640dfe2669b7a7c141763426ee88841dda3ec70ff4b11984ed1b4c686e069",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xcec640dfe2669b7a7c141763426ee88841dda3ec70ff4b11984ed1b4c686e069"
+    },
+    {
+      "desk": "freeze",
+      "id": "f-auction",
+      "at": "2026-12-14T08:46:58.075Z",
+      "text": "At the open + 15 min the mark is AMZN's real quote, $253.20. A Dutch auction sells the collateral for $258.25, the hedge closes at $-35.45, the lender recovers $186.33, the borrower gets $36.47 back, and bad debt is $0.00.",
+      "tx": "0x2df9f7457ffb3db8c0dc662cadc01fc92d1e9c05d027af29175c81734d38ccae",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0x2df9f7457ffb3db8c0dc662cadc01fc92d1e9c05d027af29175c81734d38ccae"
+    },
+    {
+      "desk": "weekend",
+      "id": "w-settle",
+      "at": "2026-12-14T13:14:42.270Z",
+      "text": "No challenge, the print is final. AMZN had not moved between the trade and the print, so the correction is $0.00 and both sides get their full margin back. The AMZN delivered before the open never moves again.",
+      "tx": "0x8e0bd24896d3741bd2332b4bbf02dcedbc72fc7cdaf8ff415de818984691f6bf",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0x8e0bd24896d3741bd2332b4bbf02dcedbc72fc7cdaf8ff415de818984691f6bf"
+    },
+    {
+      "desk": "recall",
+      "id": "r-final",
+      "at": "2026-12-14T13:14:50.286Z",
+      "text": "The test session closes and the auction settles in one transaction: the old lender has its AMZN back, the loan sits with the standby lender at 5.20 %, and the short is still open.",
+      "tx": "0x94d2223f0b80ab0de2dc707576b74886eafeb8d819c726372c26a92147b7b683",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0x94d2223f0b80ab0de2dc707576b74886eafeb8d819c726372c26a92147b7b683"
     }
   ],
   "done": {
@@ -76,6 +108,23 @@
     "f-freeze": {
       "at": "2026-12-14T08:16:05.611Z",
       "tx": "0x28df1a35327b826bf162df570255b3d43097066b0c3cf777d383a761fab6fc3a"
+    },
+    "w-print": {
+      "at": "2026-12-14T08:30:43.440Z",
+      "tx": "0xcec640dfe2669b7a7c141763426ee88841dda3ec70ff4b11984ed1b4c686e069",
+      "p1": 253.1985
+    },
+    "f-auction": {
+      "at": "2026-12-14T08:46:58.075Z",
+      "tx": "0x2df9f7457ffb3db8c0dc662cadc01fc92d1e9c05d027af29175c81734d38ccae"
+    },
+    "w-settle": {
+      "at": "2026-12-14T13:14:42.270Z",
+      "tx": "0x8e0bd24896d3741bd2332b4bbf02dcedbc72fc7cdaf8ff415de818984691f6bf"
+    },
+    "r-final": {
+      "at": "2026-12-14T13:14:50.286Z",
+      "tx": "0x94d2223f0b80ab0de2dc707576b74886eafeb8d819c726372c26a92147b7b683"
     }
   },
   "addr": {
@@ -108,5 +157,5 @@
   "calendar": "accelerated test calendar",
   "open": 1797236863,
   "close": 1797239263,
-  "updated": "2026-12-14T08:16:17.149Z"
+  "updated": "2026-12-14T13:14:50.287Z"
 }

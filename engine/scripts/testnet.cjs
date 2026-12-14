@@ -40,6 +40,7 @@ const save = () => fs.writeFileSync(OUT, JSON.stringify({ ...S, updated: new Dat
 let W, C = {}; // wallets, contracts
 
 async function tx(p) { const t = await p; const r = await t.wait(); return r.hash; }
+const recent = async () => Math.max(0, (await ethers.provider.getBlockNumber()) - 3_000_000); // RPC caps log queries at 10M blocks
 const now = async () => (await ethers.provider.getBlock("latest")).timestamp;
 
 /** Run a step once. due() returns true or a reason string. fn returns { text, tx?, data? }. */
@@ -142,10 +143,10 @@ async function main() {
       return { tx: h, data: { p1: o }, text: `The bell rings. A bonded reporter posts TSLA's real opening print, ${usd(o)} (${((o / fri - 1) * 100).toFixed(2)} % from Friday). Anyone can challenge it for 30 minutes.` };
     }))) return;
     await step("weekend", "w-settle", async () => { const d = S.done["w-print"]; return (await now()) >= Date.parse(d.at) / 1000 + 31 * 60 ? true : "30-minute challenge window"; }, async () => {
-      await tx(print.finalize(TSLA, today));
-      const id = S.done["w-trade"].trade, t = await swap.trades(id);
-      const h = await tx(swap.settle(id));
-      const ev = (await swap.queryFilter(swap.filters.Settled(id)))[0].args;
+      if (!(await print.reports(TSLA, today)).final_) await tx(print.finalize(TSLA, today));
+      const id = S.done["w-trade"].trade;
+      if (!(await swap.trades(id)).settled) await tx(swap.settle(id));
+      const log = (await swap.queryFilter(swap.filters.Settled(id), await recent()))[0], ev = log.args, h = log.transactionHash;
       return { tx: h, text: `No challenge, so the print is final. Settled: ${ev.payer === W.maker.address ? "the buyer" : "the seller"} pays ${usd(ev.correction)} (50 % of the gap, inside the 8 % collar) out of the locked margin. The TSLA delivered overnight never moves again.` };
     });
   })();
@@ -229,9 +230,10 @@ async function main() {
     }))) return;
     if (!(await step("lien", "l-liquidate", always, async () => {
       await marks("47.2");
-      const h = await tx(eng.connect(W.liquidator).liquidate(W.lienUser.address));
-      const c = (await eng.queryFilter(eng.filters.SeizeClaim()))[0].args;
-      await tx(rhInbox.post(S.addr.LienBox, 3, 0, W.liquidator.address, c.shares, 0));
+      let log = (await eng.queryFilter(eng.filters.SeizeClaim(), await recent()))[0];
+      if (!log) { await tx(eng.connect(W.liquidator).liquidate(W.lienUser.address)); log = (await eng.queryFilter(eng.filters.SeizeClaim(), await recent()))[0]; }
+      const c = log.args, h = log.transactionHash;
+      if (!(await rhInbox.get(0).then(() => true, () => false))) await tx(rhInbox.post(S.addr.LienBox, 3, 0, W.liquidator.address, c.shares, 0));
       return { tx: h, data: { posted: await now(), shares: F(c.shares) }, text: `Stress input: HYPE marked 18 % higher. Equity falls under maintenance, the liquidator covers the ${usd(c.deficit)} deficit and gets a claim on ${F(c.shares).toFixed(4)} TSLA, relayed back with another 1-hour window.` };
     }))) return;
     await step("lien", "l-execute", after(S.done["l-liquidate"].posted + HOUR + 30, "1-hour dispute window"), async () => {

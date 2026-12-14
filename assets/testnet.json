@@ -71,6 +71,22 @@
       "text": "A holder locks 1 testnet TSLA in LienBox; the shares never leave. A bonded relayer reports the lock to the margin engine, which waits out a 1-hour dispute window.",
       "tx": "0xd4984db4c51664d3790449f83dce5612c1d738b04d737eb117629323499d1bf3",
       "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xd4984db4c51664d3790449f83dce5612c1d738b04d737eb117629323499d1bf3"
+    },
+    {
+      "desk": "lien",
+      "id": "l-credit",
+      "at": "2026-12-14T08:58:33.629Z",
+      "text": "No dispute, so the engine grants $261.88 of credit (25 % haircut) and the holder shorts 30 HYPE ($1,200) as a hedge without selling a share.",
+      "tx": "0xbfd4e408a79500b56596b68316fbbe80162a04ba948662ce39c4c314c3519a84",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xbfd4e408a79500b56596b68316fbbe80162a04ba948662ce39c4c314c3519a84"
+    },
+    {
+      "desk": "lien",
+      "id": "l-liquidate",
+      "at": "2026-12-14T13:15:05.637Z",
+      "text": "Stress input: HYPE marked 18 % higher. Equity falls under maintenance, the liquidator covers the $216.00 deficit and gets a claim on 0.6495 TSLA, relayed back with another 1-hour window.",
+      "tx": "0xe861dfee612ad366f481e85a3941cb7dd78fcd49f2a0410a661db7e8478f3ee2",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xe861dfee612ad366f481e85a3941cb7dd78fcd49f2a0410a661db7e8478f3ee2"
     }
   ],
   "done": {
@@ -114,6 +130,16 @@
       "at": "2026-12-14T07:55:01.986Z",
       "tx": "0xd4984db4c51664d3790449f83dce5612c1d738b04d737eb117629323499d1bf3",
       "posted": 1797234901
+    },
+    "l-credit": {
+      "at": "2026-12-14T08:58:33.629Z",
+      "tx": "0xbfd4e408a79500b56596b68316fbbe80162a04ba948662ce39c4c314c3519a84"
+    },
+    "l-liquidate": {
+      "at": "2026-12-14T13:15:05.637Z",
+      "tx": "0xe861dfee612ad366f481e85a3941cb7dd78fcd49f2a0410a661db7e8478f3ee2",
+      "posted": 1797254104,
+      "shares": 0.6495403385170547
     }
   },
   "addr": {
@@ -152,5 +178,5 @@
     "explorer": "https://explorer.testnet.chain.robinhood.com"
   },
   "session": 5,
-  "updated": "2026-12-14T08:16:15.561Z"
+  "updated": "2026-12-14T13:15:05.860Z"
 }
