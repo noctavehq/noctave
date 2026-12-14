@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Noctave GitHub banner</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;500&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1500px;height:500px;overflow:hidden;background:#0d1526}
+.b{position:relative;width:1500px;height:500px;background:
+  radial-gradient(520px 420px at 1150px 300px,rgba(194,162,107,.20),transparent 70%),
+  linear-gradient(180deg,#101a2e 0%,#0d1526 100%);color:#ece6d6;font-family:"Barlow",sans-serif}
+.rose{position:absolute;left:1150px;top:290px;width:620px;height:620px;transform:translate(-50%,-50%);opacity:.45}
+.bank{position:absolute;right:120px;bottom:-6px;height:430px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
+.txt{position:absolute;left:96px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:780px}
+.brand{display:flex;align-items:center;gap:16px;font-family:"Barlow Semi Condensed";font-weight:500;font-size:26px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:34px}
+.brand img{width:44px;height:44px}
+h1{font-family:"Barlow Semi Condensed";font-weight:300;font-size:76px;line-height:.98;text-transform:uppercase;letter-spacing:.005em}
+h1 i{font-style:normal;color:#c2a26b}
+p{margin-top:26px;font-size:22px;line-height:1.45;color:#a3abbc;max-width:640px}
+.rule{position:absolute;left:0;right:0;bottom:0;height:3px;background:#c2a26b;opacity:.85}
+</style>
+</head>
+<body>
+<div class="b">
+  <svg class="rose" id="rose" viewBox="-300 -300 600 600"></svg>
+  <img class="bank" src="../../assets/b-facade-cut.webp" alt="">
+  <div class="txt">
+    <div class="brand"><img src="../../assets/logo-emblem.png" alt="">Noctave</div>
+    <h1>When the exchange closes, the night desk opens<i>.</i></h1>
+    <p>Four settlement contracts for tokenized US stocks, for the 135.5 hours a week NYSE is closed.</p>
+  </div>
+  <div class="rule"></div>
+</div>
+<script>
+/* same guilloche rosette as the site hero */
+const curve = (R, a, k, ph, n) => { let d = ""; for (let i = 0; i <= n; i++){ const t = i / n * Math.PI * 2, r = R + a * Math.sin(k * t + ph); d += (i ? "L" : "M") + (r * Math.cos(t)).toFixed(1) + " " + (r * Math.sin(t)).toFixed(1); } return d; };
+let d = "";
+for (let j = 0; j < 24; j++) d += curve(232, 22, 18, j * Math.PI / 12, 720);
+for (let j = 0; j < 16; j++) d += curve(176, 14, 30, j * Math.PI / 8, 900);
+document.getElementById("rose").innerHTML = `<path d="${d}" fill="none" stroke="#c2a26b" stroke-width=".5"/><circle r="272" fill="none" stroke="#c2a26b" stroke-width=".6"/><circle r="264" fill="none" stroke="#c2a26b" stroke-width=".3"/>`;
+document.fonts.ready.then(() => document.title = "READY");
+</script>
+</body>
+</html>
