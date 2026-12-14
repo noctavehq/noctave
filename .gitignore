@@ -8,3 +8,4 @@ brand/raw/*.log
 .env
 .env.*
 *.log
+engine/data/testnet-loop.log

@@ -1,0 +1,156 @@
+{
+  "steps": [
+    {
+      "desk": "setup",
+      "id": "calendar",
+      "at": "2026-12-14T07:51:09.480Z",
+      "text": "NYSE calendar loaded: 37 real sessions, Dec 7 2026 to Jan 29 2027, holidays left out.",
+      "tx": "0x7373b033202214cb8f9a5a1ea82357a2c30267f2ae91012e96a08404f6e7ec9a",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0x7373b033202214cb8f9a5a1ea82357a2c30267f2ae91012e96a08404f6e7ec9a"
+    },
+    {
+      "desk": "setup",
+      "id": "fund",
+      "at": "2026-12-14T07:53:56.793Z",
+      "text": "Ten wallets funded with testnet gas and test USDG; five of them hold 1 official testnet TSLA each.",
+      "tx": null,
+      "txUrl": null
+    },
+    {
+      "desk": "weekend",
+      "id": "w-trade",
+      "at": "2026-12-14T07:54:09.070Z",
+      "text": "NYSE is closed. A holder sells 1 testnet TSLA at $348.12: the mark ($349.17, Friday's close) minus 0.30 %. Each side locks $13.97 of correction margin (alpha 50 %, collar 8 %).",
+      "tx": "0xd7745abf02b3baee0049f5da67560ea5c29cca5d19cd893d62da3f5aa140fbc1",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xd7745abf02b3baee0049f5da67560ea5c29cca5d19cd893d62da3f5aa140fbc1"
+    },
+    {
+      "desk": "recall",
+      "id": "r-borrow",
+      "at": "2026-12-14T07:54:16.979Z",
+      "text": "A short seller borrows 1 testnet TSLA at 4 % a year and posts $541.21 of collateral (155 %).",
+      "tx": "0xe75234a21e489422ce2f357009b0782d3ff80faffd209c53517fca0b5c1f1585",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xe75234a21e489422ce2f357009b0782d3ff80faffd209c53517fca0b5c1f1585"
+    },
+    {
+      "desk": "recall",
+      "id": "r-recall",
+      "at": "2026-12-14T07:54:25.938Z",
+      "text": "The lender recalls. No forced buy-in: a rate auction runs until today's 4 p.m. close, bids capped at 7.00 %.",
+      "tx": "0xf78adf5fd8955615ba1d25910824009c52ddca988eb852feb3022bcf73ff4e9d",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xf78adf5fd8955615ba1d25910824009c52ddca988eb852feb3022bcf73ff4e9d"
+    },
+    {
+      "desk": "recall",
+      "id": "r-bid",
+      "at": "2026-12-14T07:54:29.766Z",
+      "text": "A standby lender bids 5.20 %.",
+      "tx": "0x87290c6fd3dd5449195db0a56056e8e46c5ab4be37f5567b9efa6becbda6d0fd",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0x87290c6fd3dd5449195db0a56056e8e46c5ab4be37f5567b9efa6becbda6d0fd"
+    },
+    {
+      "desk": "freeze",
+      "id": "f-borrow",
+      "at": "2026-12-14T07:54:41.018Z",
+      "text": "A borrower posts 1 testnet TSLA ($349.17) and borrows $244.42 test USDG, 70 % loan to value.",
+      "tx": "0x6558cc4399caf9ca63f69545cc25f29a26f42d46d9592af419170ddedca55d87",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0x6558cc4399caf9ca63f69545cc25f29a26f42d46d9592af419170ddedca55d87"
+    },
+    {
+      "desk": "freeze",
+      "id": "f-freeze",
+      "at": "2026-12-14T07:54:54.136Z",
+      "text": "Stress test while NYSE is closed: the keeper posts a $300.29 mark (-14 %; TSLA did not really fall). Health drops below 1. Nothing is dumped: the loan freezes and a short hedge opens at $300.29.",
+      "tx": "0x3fe2b0a7b793366f8795b44b543c0a47b23092f785a6134c7cddb558c0324a61",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0x3fe2b0a7b793366f8795b44b543c0a47b23092f785a6134c7cddb558c0324a61"
+    },
+    {
+      "desk": "lien",
+      "id": "l-lock",
+      "at": "2026-12-14T07:55:01.986Z",
+      "text": "A holder locks 1 testnet TSLA in LienBox; the shares never leave. A bonded relayer reports the lock to the margin engine, which waits out a 1-hour dispute window.",
+      "tx": "0xd4984db4c51664d3790449f83dce5612c1d738b04d737eb117629323499d1bf3",
+      "txUrl": "https://explorer.testnet.chain.robinhood.com/tx/0xd4984db4c51664d3790449f83dce5612c1d738b04d737eb117629323499d1bf3"
+    }
+  ],
+  "done": {
+    "calendar": {
+      "at": "2026-12-14T07:51:09.480Z",
+      "tx": "0x7373b033202214cb8f9a5a1ea82357a2c30267f2ae91012e96a08404f6e7ec9a"
+    },
+    "fund": {
+      "at": "2026-12-14T07:53:56.793Z",
+      "tx": null
+    },
+    "w-trade": {
+      "at": "2026-12-14T07:54:09.070Z",
+      "tx": "0xd7745abf02b3baee0049f5da67560ea5c29cca5d19cd893d62da3f5aa140fbc1",
+      "trade": 0
+    },
+    "r-borrow": {
+      "at": "2026-12-14T07:54:16.979Z",
+      "tx": "0xe75234a21e489422ce2f357009b0782d3ff80faffd209c53517fca0b5c1f1585"
+    },
+    "r-recall": {
+      "at": "2026-12-14T07:54:25.938Z",
+      "tx": "0xf78adf5fd8955615ba1d25910824009c52ddca988eb852feb3022bcf73ff4e9d",
+      "auctionEnd": 1797282000
+    },
+    "r-bid": {
+      "at": "2026-12-14T07:54:29.766Z",
+      "tx": "0x87290c6fd3dd5449195db0a56056e8e46c5ab4be37f5567b9efa6becbda6d0fd"
+    },
+    "f-borrow": {
+      "at": "2026-12-14T07:54:41.018Z",
+      "tx": "0x6558cc4399caf9ca63f69545cc25f29a26f42d46d9592af419170ddedca55d87",
+      "debt": 244.419
+    },
+    "f-freeze": {
+      "at": "2026-12-14T07:54:54.136Z",
+      "tx": "0x3fe2b0a7b793366f8795b44b543c0a47b23092f785a6134c7cddb558c0324a61",
+      "stress": 300.2862
+    },
+    "l-lock": {
+      "at": "2026-12-14T07:55:01.986Z",
+      "tx": "0xd4984db4c51664d3790449f83dce5612c1d738b04d737eb117629323499d1bf3",
+      "posted": 1797234901
+    }
+  },
+  "addr": {
+    "TSLA": "0xC9f9c86933092BbbfFF3CCb4b105A4A94bf3Bd4E",
+    "USDG": "0x8C65C3Db08a35B30F14f40EB2F760372195454A8",
+    "MarkOracle": "0xC0F1669085b65B9Fb30D6d64aD8D1054d6a55660",
+    "FreezeMarkOracle": "0x77155D37DbF36fEf181C524E177F49b8B2957915",
+    "NyseCalendar": "0xE2100Fe30CD49a2858319693fC9d405938FD4862",
+    "OpeningPrintOracle": "0xeE2aF81332889BaaF4EcF49C87f0ed8699217516",
+    "WeekendSwap": "0xE3471d8ca6970E02041567E5E6CA03C6F7E0DaA1",
+    "RecallRelay": "0x7D5Ba7734EFfAA9d673414aA9Aac4339e55Fd87a",
+    "FreezeLending": "0x1d63DC1586704F460d608446aB4F1079501867C6",
+    "MockPerp": "0xC28017C4c511f2690Dd419B040aC8d3C6f1E04d8",
+    "FreezeVault": "0xf4Aa15Cf30b8FeF953985654DFAC37ce0b9Ea7c8",
+    "RobinhoodInbox": "0x3B861A9208e464abBea7A964b6946ec2D0a0DD7b",
+    "ElysiumInbox": "0x831D711Dc4D10D9717aa778CE11300888244CE14",
+    "LienBox": "0x13fF471868A0150C262AFedFc6320F54B555C82B",
+    "HYPEPERP": "0x87120f7F894a106bcD1e7ECAE7203F591C8dEE22",
+    "MarginEngine": "0xbcE19F703C3252Ff73c580E72D5ebde2775c74ef"
+  },
+  "wallets": {
+    "owner": "0xd8143F996Cf5737295411dA354641E9edD9E5bA9",
+    "holder": "0xA352bfeeD0Dfc4864129f8c7b413e31727B9593F",
+    "maker": "0x705CCDc9e0CBccf5BA1Ac15008C3176283C53CBF",
+    "lender": "0x92e2229dD89ed667d71b3F8b237356ba83Ef1C18",
+    "short": "0xbE0299eAB9f0FDDF0B0980605d9E7b9C30198371",
+    "standby": "0xA2D3D5B51ed3E2F1F484096477fb58326Ce35a73",
+    "borrower": "0xCbD94db1Db489751850117b53C18983b50B3F07C",
+    "buyer": "0x47fE2dEeFE4659bf65A7F90aAc0eD694c701e5C2",
+    "lienUser": "0x607ffa168F6CD5f4B27097618c13b384DDc48eD7",
+    "liquidator": "0x6b76086A500039253e5De710B018037F3aBc1675"
+  },
+  "chain": {
+    "name": "Robinhood Chain testnet",
+    "chainId": 46630,
+    "explorer": "https://explorer.testnet.chain.robinhood.com"
+  },
+  "session": 5,
+  "updated": "2026-12-14T07:56:03.068Z"
+}

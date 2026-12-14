@@ -12,6 +12,8 @@ HOST="${HOST:-root@203.194.113.116}"
 REMOTE="${REMOTE:-/var/www/noctave}"
 DOMAIN="${DOMAIN:-noctave.org}"
 cd "$(dirname "$0")"
+# the live testnet record shown in the On chain section
+[ -f engine/data/testnet.json ] && cp engine/data/testnet.json assets/testnet.json
 
 # Only what the page serves. engine/, brand/, tutorials/ and backups stay local.
 FILES=(index.html favicon.ico ENGINE.md README.md assets)

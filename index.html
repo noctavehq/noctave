@@ -194,6 +194,29 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .stamp{position:absolute;right:32px;bottom:76px;font-family:var(--serif);font-weight:500;font-size:26px;letter-spacing:.2em;color:var(--brass);border:2px solid var(--brass);padding:4px 16px;transform:rotate(-8deg) scale(1.6);opacity:0;transition:opacity .2s,transform .45s cubic-bezier(.16,1,.3,1);pointer-events:none;background:rgba(13,21,38,.7)}
 .stamp.on{opacity:.95;transform:rotate(-8deg) scale(1)}
 
+.onchain{padding:clamp(70px,9vw,120px) 0;border-top:1px solid var(--line)}
+.oc-head{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,70px);align-items:end;margin-bottom:40px}
+.oc-meta{display:flex;gap:28px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.oc-meta b{display:block;font-family:var(--serif);font-weight:300;font-size:40px;line-height:1;color:var(--brass-2);margin-bottom:4px}
+.oc-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(20px,3vw,40px);align-items:start}
+.oc-log{border:1px solid var(--line);background:var(--ledger)}
+.oc-row{display:grid;grid-template-columns:118px 1fr;gap:18px;padding:18px 22px;border-top:1px solid var(--line)}
+.oc-row:first-child{border-top:0}
+.oc-row time{font-size:13px;color:var(--dim);line-height:1.5}
+.oc-row time b{display:block;color:var(--brass);font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.oc-row p{font-size:15px;line-height:1.6;color:var(--ivory)}
+.oc-row a{display:inline-block;margin-top:6px;font-size:13px;color:var(--brass-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(194,162,107,.4)}
+.oc-row a:hover{text-decoration-color:var(--brass-2)}
+.oc-row.next p{color:var(--muted)}
+.oc-side{display:grid;gap:20px}
+.oc-card{border:1px solid var(--line);padding:22px 24px;background:var(--ledger)}
+.oc-card h3{font-size:22px;margin-bottom:14px}
+.oc-card ul{list-style:none;display:grid;gap:9px;font-size:14px;color:var(--muted);line-height:1.5}
+.oc-card li a{color:var(--ivory);text-decoration:none;display:flex;justify-content:space-between;gap:12px}
+.oc-card li a span{color:var(--dim);font-variant-numeric:tabular-nums}
+.oc-card li a:hover{color:var(--brass-2)}
+.oc-card li b{color:var(--ivory);font-weight:500}
+@media (max-width:900px){.oc-head,.oc-grid{grid-template-columns:1fr}.oc-row{grid-template-columns:1fr;gap:6px}}
 .band{position:relative;min-height:540px;display:flex;align-items:center;overflow:hidden}
 .band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
 .band::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,21,38,.97) 0%,rgba(13,21,38,.85) 40%,rgba(13,21,38,.15) 100%);z-index:1}
@@ -271,7 +294,7 @@ footer{padding:44px 0 36px;border-top:1px solid var(--line)}
       Noctave
     </a>
     <nav class="links" aria-label="Sections">
-      <a href="#week">The week</a><a href="#desks">The desks</a><a href="#calc">Gap calculator</a><a href="#ledger">Ledger</a>
+      <a href="#week">The week</a><a href="#desks">The desks</a><a href="#calc">Gap calculator</a><a href="#ledger">Ledger</a><a href="#onchain">On chain</a>
     </nav>
     <div class="status" id="status" aria-live="polite"><i></i><b id="stState">NYSE</b><span id="stNext"></span></div>
     <a class="btn btn-brass" href="ENGINE.md">Read the engine</a>
@@ -293,7 +316,7 @@ footer{padding:44px 0 36px;border-top:1px solid var(--line)}
         <div><span>New York, now</span><b id="clock">--:--</b></div>
         <div><span>Exchange hours</span><b>9:30 to 16:00 ET</b></div>
         <div><span>Night desk</span><b>All other hours</b></div>
-        <div><span>Chains</span><b>Robinhood Chain, Elysium</b></div>
+        <div><span>Live on</span><b><a href="#onchain">Robinhood Chain testnet</a></b></div>
       </div>
     </div>
     <div class="frame">
@@ -328,7 +351,7 @@ footer{padding:44px 0 36px;border-top:1px solid var(--line)}
   <div class="wrap">
     <div class="desks-head">
       <div><h2>Each desk fixes one thing a closed market breaks<span class="dot">.</span></h2></div>
-      <p class="lede">Every figure on this page comes from the contracts themselves: a two-year backtest on real closes, a squeeze simulation, and local demo runs behind 25 passing tests.</p>
+      <p class="lede">Every figure on this page comes from the contracts themselves: a two-year backtest on real closes, a squeeze simulation, local demo runs behind 25 passing tests, and a live run on Robinhood Chain testnet.</p>
     </div>
     <div class="book">
       <div class="index" role="tablist" id="index" aria-label="Desks"></div>
@@ -380,13 +403,33 @@ footer{padding:44px 0 36px;border-top:1px solid var(--line)}
   </div>
 </section>
 
+<section class="onchain" id="onchain">
+  <div class="wrap">
+    <div class="oc-head">
+      <div><h2>Running on Robinhood Chain testnet<span class="dot">.</span></h2><p class="lede" style="margin-top:16px">The same four contracts, deployed and verified on the public testnet, stepping through a real NYSE day with the official testnet TSLA token. Every line links to its transaction.</p></div>
+      <div class="oc-meta" id="ocMeta"></div>
+    </div>
+    <div class="oc-grid">
+      <div class="oc-log" id="ocLog"><div class="oc-row"><time>Loading</time><p>Reading the testnet record.</p></div></div>
+      <div class="oc-side">
+        <div class="oc-card"><h3>Contracts</h3><ul id="ocAddr"></ul></div>
+        <div class="oc-card"><h3>Real, and not</h3><ul>
+          <li><b>Real:</b> the chain, every transaction, the testnet TSLA token, NYSE session times, TSLA's Friday close and today's opening print.</li>
+          <li><b>Test stand-ins:</b> USDG is a test token (testnet has none), the perp is a mock, and the Elysium side of Lien Margin runs on the same testnet.</li>
+          <li><b>Stress inputs:</b> the -14 % TSLA mark that freezes the loan and the +18 % HYPE mark that liquidates the lien. Both are labelled where they happen.</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band">
   <img src="assets/b-vault.webp" alt="" loading="lazy">
   <div class="wrap">
     <h2>NYSE closes.<br>The chain doesn't<span class="dot">.</span></h2>
     <p class="lede">The engine is written up in full: every rule, parameter, test and known gap.</p>
     <div class="facts num">
-      <div><b>4</b><span>contracts</span></div>
+      <div><b>4</b><span>desks on testnet</span></div>
       <div><b>25</b><span>tests passing</span></div>
       <div><b>0</b><span>shares bridged</span></div>
     </div>
@@ -405,9 +448,9 @@ footer{padding:44px 0 36px;border-top:1px solid var(--line)}
   <div class="wrap">
     <div class="foot">
       <a class="logo" href="#top" style="font-size:22px"><img src="assets/logo-emblem.png" alt="" width="34" height="34">Noctave</a>
-      <nav class="links" aria-label="Footer"><a href="ENGINE.md">Engine</a><a href="README.md">Readme</a><a href="#week">The week</a><a href="#ledger">Ledger</a></nav>
+      <nav class="links" aria-label="Footer"><a href="ENGINE.md">Engine</a><a href="README.md">Readme</a><a href="#week">The week</a><a href="#ledger">Ledger</a><a href="#onchain">On chain</a></nav>
     </div>
-    <p class="disc">Noctave is a research prototype running on a local test chain with mock tokens. It is not deployed, not audited and not offered to anyone. Nothing here is investment advice or an offer of securities or derivatives. Figures come from the engine's own backtest and simulations, with sources under each. Market status uses regular NYSE hours and full-day holidays through 2027; early closes are not shown.</p>
+    <p class="disc">Noctave is a research prototype. Its contracts run on Robinhood Chain testnet with the official testnet TSLA token and a test USDG; they are not on mainnet, not audited and not offered to anyone. Nothing here is investment advice or an offer of securities or derivatives. Figures come from the engine's own backtest and simulations, with sources under each. Market status uses regular NYSE hours and full-day holidays through 2027; early closes are not shown.</p>
   </div>
 </footer>
 
@@ -535,6 +578,27 @@ function openVideo(d){
 lb.addEventListener("close", () => { lbv.pause(); lbv.removeAttribute("src"); lbv.load(); });
 $("#lbx").addEventListener("click", () => lb.close());
 lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+
+/* live testnet record */
+(async () => {
+  const DESK = { setup: "Setup", weekend: "Weekend Swap", recall: "Recall Relay", freeze: "Freeze Lending", lien: "Lien Margin" };
+  const NEXT = [["lien","Lien Margin","Credit after the 1-hour dispute window, then a liquidation."],["weekend","Weekend Swap","TSLA's opening print at 9:30 a.m. ET, final after 30 minutes, then settlement."],["freeze","Freeze Lending","Dutch auction at the open + 15 minutes."],["recall","Recall Relay","The rate auction ends at the 4 p.m. close."]];
+  const et = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
+  const short = (h) => h.slice(0, 8) + "…" + h.slice(-6);
+  try {
+    const r = await fetch("assets/testnet.json", { cache: "no-store" }); if (!r.ok) throw 0;
+    const d = await r.json(), steps = d.steps.filter((x) => x.desk !== "setup");
+    const ex = d.chain.explorer, n = Object.keys(d.addr).length - 1;
+    $("#ocMeta").innerHTML = `<div><b>${n}</b>contracts verified</div><div><b>${steps.length}</b>desk steps on chain</div><div><b>46630</b>chain id</div>`;
+    const done = new Set(steps.map((x) => x.desk + ":" + x.id.split("-")[0]));
+    const finals = { weekend: "w-settle", recall: "r-final", freeze: "f-buy", lien: "l-execute" };
+    const pending = NEXT.filter(([k]) => !d.done[finals[k]]);
+    $("#ocLog").innerHTML = steps.map((x) => `<div class="oc-row"><time><b>${DESK[x.desk]}</b>${et.format(new Date(x.at))} ET</time><p>${x.text}${x.txUrl ? `<br><a href="${x.txUrl}" target="_blank" rel="noopener">tx ${short(x.tx)}</a>` : ""}</p></div>`).join("")
+      + pending.map(([, name, t]) => `<div class="oc-row next"><time><b>${name}</b>Next</time><p>${t}</p></div>`).join("");
+    const label = { USDG: "USDG (test)", TSLA: "TSLA (testnet token)", HYPEPERP: "HYPE perp key (mock)" };
+    $("#ocAddr").innerHTML = Object.entries(d.addr).map(([k, a]) => `<li><a href="${ex}/address/${a}" target="_blank" rel="noopener">${label[k] || k}<span>${a.slice(0, 6)}…${a.slice(-4)}</span></a></li>`).join("");
+  } catch { $("#ocLog").innerHTML = '<div class="oc-row"><time>Offline</time><p>The testnet record could not be loaded.</p></div>'; }
+})();
 
 /* weekend gap calculator: engine/data/backtest.json */
 const BT = {"NVDA":{"weekends":111,"worst":{"g":-0.1249,"date":"2025-01-27"},"byAlpha":{"0":{"meanUncovered":0.01581,"p95Uncovered":0.04431,"marginPerSide":0},"1":{"meanUncovered":0.0004,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.01196,"p95Uncovered":0.03323,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00811,"p95Uncovered":0.02215,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00426,"p95Uncovered":0.01108,"marginPerSide":0.06}}},"TSLA":{"weekends":112,"worst":{"g":-0.097,"date":"2026-12-07"},"byAlpha":{"0":{"meanUncovered":0.01886,"p95Uncovered":0.06536,"marginPerSide":0},"1":{"meanUncovered":0.00018,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.01419,"p95Uncovered":0.04902,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00952,"p95Uncovered":0.03268,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00485,"p95Uncovered":0.01634,"marginPerSide":0.06}}},"AAPL":{"weekends":112,"worst":{"g":0.0671,"date":"2025-04-14"},"byAlpha":{"0":{"meanUncovered":0.00796,"p95Uncovered":0.02411,"marginPerSide":0},"1":{"meanUncovered":0,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.00597,"p95Uncovered":0.01809,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00398,"p95Uncovered":0.01206,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00199,"p95Uncovered":0.00603,"marginPerSide":0.06}}},"AMZN":{"weekends":112,"worst":{"g":0.0914,"date":"2025-05-12"},"byAlpha":{"0":{"meanUncovered":0.01101,"p95Uncovered":0.03679,"marginPerSide":0},"1":{"meanUncovered":0.0001,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.00828,"p95Uncovered":0.02759,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00556,"p95Uncovered":0.01839,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00283,"p95Uncovered":0.0092,"marginPerSide":0.06}}},"META":{"weekends":112,"worst":{"g":0.0649,"date":"2025-05-12"},"byAlpha":{"0":{"meanUncovered":0.01087,"p95Uncovered":0.0314,"marginPerSide":0},"1":{"meanUncovered":0,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.00815,"p95Uncovered":0.02355,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00543,"p95Uncovered":0.0157,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00272,"p95Uncovered":0.00785,"marginPerSide":0.06}}},"MSFT":{"weekends":112,"worst":{"g":-0.0452,"date":"2025-01-27"},"byAlpha":{"0":{"meanUncovered":0.00796,"p95Uncovered":0.02455,"marginPerSide":0},"1":{"meanUncovered":0,"p95Uncovered":0,"marginPerSide":0.08},"0.25":{"meanUncovered":0.00597,"p95Uncovered":0.01841,"marginPerSide":0.02},"0.5":{"meanUncovered":0.00398,"p95Uncovered":0.01228,"marginPerSide":0.04},"0.75":{"meanUncovered":0.00199,"p95Uncovered":0.00614,"marginPerSide":0.06}}}};

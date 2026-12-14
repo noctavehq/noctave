@@ -2,7 +2,7 @@
 
 Four contracts for the hours NYSE is closed (135.5 of 168 a week), built for tokenized stocks on Robinhood Chain and perps on Elysium / HyperCore. Read this before changing code.
 
-Everything here runs on a local Hardhat chain with mock tokens. Nothing is deployed or audited. Two of the four engines cross chains; in this version a bonded, challengeable relayer carries those messages. That is a trust assumption, stated wherever it applies.
+The contracts are tested on a local Hardhat chain and deployed, source-verified, on Robinhood Chain testnet (addresses in the README and under On chain on the site). Nothing is on mainnet or audited. Two of the four engines cross chains; in this version a bonded, challengeable relayer carries those messages. That is a trust assumption, stated wherever it applies.
 
 ```
 engine/
