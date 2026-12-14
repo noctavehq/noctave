@@ -14,6 +14,7 @@ DOMAIN="${DOMAIN:-noctave.org}"
 cd "$(dirname "$0")"
 # the live testnet record shown in the On chain section
 [ -f engine/data/testnet.json ] && cp engine/data/testnet.json assets/testnet.json
+[ -f engine/data/testnet-accel.json ] && cp engine/data/testnet-accel.json assets/testnet-accel.json
 
 # Only what the page serves. engine/, brand/, tutorials/ and backups stay local.
 FILES=(index.html favicon.ico ENGINE.md README.md assets)

@@ -198,6 +198,11 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .oc-head{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,70px);align-items:end;margin-bottom:40px}
 .oc-meta{display:flex;gap:28px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .oc-meta b{display:block;font-family:var(--serif);font-weight:300;font-size:40px;line-height:1;color:var(--brass-2);margin-bottom:4px}
+.oc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.oc-tabs button{height:44px;padding:0 16px;border:1px solid var(--line-2);font-size:14px;color:var(--muted);transition:border-color .2s,color .2s,background .2s}
+.oc-tabs button[aria-selected="true"]{border-color:var(--brass);color:var(--ivory);background:rgba(194,162,107,.08)}
+.oc-tabs button:hover{color:var(--ivory)}
+.oc-note{font-size:14px;color:var(--muted);margin-bottom:14px;max-width:70ch}
 .oc-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(20px,3vw,40px);align-items:start}
 .oc-log{border:1px solid var(--line);background:var(--ledger)}
 .oc-row{display:grid;grid-template-columns:118px 1fr;gap:18px;padding:18px 22px;border-top:1px solid var(--line)}
@@ -406,16 +411,18 @@ footer{padding:44px 0 36px;border-top:1px solid var(--line)}
 <section class="onchain" id="onchain">
   <div class="wrap">
     <div class="oc-head">
-      <div><h2>Running on Robinhood Chain testnet<span class="dot">.</span></h2><p class="lede" style="margin-top:16px">The same four contracts, deployed and verified on the public testnet, stepping through a real NYSE day with the official testnet TSLA token. Every line links to its transaction.</p></div>
+      <div><h2>Running on Robinhood Chain testnet<span class="dot">.</span></h2><p class="lede" style="margin-top:16px">The same four contracts, deployed and verified on the public testnet, run twice with official testnet stock tokens: once on a real NYSE day, once on an accelerated test calendar. Every line links to its transaction.</p></div>
       <div class="oc-meta" id="ocMeta"></div>
     </div>
     <div class="oc-grid">
-      <div class="oc-log" id="ocLog"><div class="oc-row"><time>Loading</time><p>Reading the testnet record.</p></div></div>
+      <div><div class="oc-tabs" role="tablist" aria-label="Testnet run" id="ocTabs"><button type="button" role="tab" aria-selected="true" data-run="real">Real NYSE day, TSLA</button><button type="button" role="tab" aria-selected="false" data-run="accel">Accelerated test calendar, AMZN</button></div>
+      <p class="oc-note" id="ocNote"></p>
+      <div class="oc-log" id="ocLog"><div class="oc-row"><time>Loading</time><p>Reading the testnet record.</p></div></div></div>
       <div class="oc-side">
         <div class="oc-card"><h3>Contracts</h3><ul id="ocAddr"></ul></div>
         <div class="oc-card"><h3>Real, and not</h3><ul>
-          <li><b>Real:</b> the chain, every transaction, the testnet TSLA token, NYSE session times, TSLA's Friday close and today's opening print.</li>
-          <li><b>Test stand-ins:</b> USDG is a test token (testnet has none), the perp is a mock, and the Elysium side of Lien Margin runs on the same testnet.</li>
+          <li><b>Real:</b> the chain, every transaction, the official testnet TSLA and AMZN tokens, and their real prices (Yahoo Finance). The TSLA run follows the real NYSE calendar.</li>
+          <li><b>Test stand-ins:</b> USDG is a test token (testnet has none), the perp is a mock, the Elysium side of Lien Margin runs on the same testnet, and the AMZN run uses a test calendar with one 40-minute session so every cycle finishes in an hour.</li>
           <li><b>Stress inputs:</b> the -14 % TSLA mark that freezes the loan and the +18 % HYPE mark that liquidates the lien. Both are labelled where they happen.</li>
         </ul></div>
       </div>
@@ -579,25 +586,35 @@ lb.addEventListener("close", () => { lbv.pause(); lbv.removeAttribute("src"); lb
 $("#lbx").addEventListener("click", () => lb.close());
 lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
 
-/* live testnet record */
+/* live testnet records: the real NYSE day (TSLA) and the accelerated test calendar (AMZN) */
 (async () => {
   const DESK = { setup: "Setup", weekend: "Weekend Swap", recall: "Recall Relay", freeze: "Freeze Lending", lien: "Lien Margin" };
-  const NEXT = [["lien","Lien Margin","Credit after the 1-hour dispute window, then a liquidation."],["weekend","Weekend Swap","TSLA's opening print at 9:30 a.m. ET, final after 30 minutes, then settlement."],["freeze","Freeze Lending","Dutch auction at the open + 15 minutes."],["recall","Recall Relay","The rate auction ends at the 4 p.m. close."]];
+  const FIN = { weekend: "w-settle", recall: "r-final", freeze: ["f-buy", "f-auction"], lien: "l-execute" };
+  const NEXT = { real: [["lien","Credit after the 1-hour dispute window, a liquidation, then the shares are handed over."],["weekend","TSLA's opening print at 9:30 a.m. ET, final after 30 minutes, then settlement."],["freeze","Dutch auction at the open + 15 minutes."],["recall","The rate auction ends at the 4 p.m. close."]],
+    accel: [["weekend","Opening print at the test open, final after 30 minutes, then settlement."],["freeze","Dutch auction at the test open + 15 minutes."],["recall","The rate auction ends at the test close."]] };
+  const NOTE = { real: "Started before the bell on Monday, December 14, 2026. Each step waits for the real NYSE clock, so the last one lands at the 4 p.m. ET close.",
+    accel: "The same desks on a test calendar: one 40-minute session that opened minutes after deployment, so every cycle completes within the hour. Prices are AMZN's real quotes; the contracts' own waits are unchanged." };
   const et = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
   const short = (h) => h.slice(0, 8) + "…" + h.slice(-6);
-  try {
-    const r = await fetch("assets/testnet.json", { cache: "no-store" }); if (!r.ok) throw 0;
-    const d = await r.json(), steps = d.steps.filter((x) => x.desk !== "setup");
-    const ex = d.chain.explorer, n = Object.keys(d.addr).length - 1;
-    $("#ocMeta").innerHTML = `<div><b>${n}</b>contracts verified</div><div><b>${steps.length}</b>desk steps on chain</div><div><b>46630</b>chain id</div>`;
-    const done = new Set(steps.map((x) => x.desk + ":" + x.id.split("-")[0]));
-    const finals = { weekend: "w-settle", recall: "r-final", freeze: "f-buy", lien: "l-execute" };
-    const pending = NEXT.filter(([k]) => !d.done[finals[k]]);
-    $("#ocLog").innerHTML = steps.map((x) => `<div class="oc-row"><time><b>${DESK[x.desk]}</b>${et.format(new Date(x.at))} ET</time><p>${x.text}${x.txUrl ? `<br><a href="${x.txUrl}" target="_blank" rel="noopener">tx ${short(x.tx)}</a>` : ""}</p></div>`).join("")
-      + pending.map(([, name, t]) => `<div class="oc-row next"><time><b>${name}</b>Next</time><p>${t}</p></div>`).join("");
-    const label = { USDG: "USDG (test)", TSLA: "TSLA (testnet token)", HYPEPERP: "HYPE perp key (mock)" };
-    $("#ocAddr").innerHTML = Object.entries(d.addr).map(([k, a]) => `<li><a href="${ex}/address/${a}" target="_blank" rel="noopener">${label[k] || k}<span>${a.slice(0, 6)}…${a.slice(-4)}</span></a></li>`).join("");
-  } catch { $("#ocLog").innerHTML = '<div class="oc-row"><time>Offline</time><p>The testnet record could not be loaded.</p></div>'; }
+  const label = { USDG: "USDG (test)", TSLA: "TSLA (testnet token)", AMZN: "AMZN (testnet token)", HYPEPERP: "HYPE perp key (mock)" };
+  const load = async (f) => { try { const r = await fetch(f, { cache: "no-store" }); return r.ok ? r.json() : null; } catch { return null; } };
+  const runs = { real: await load("assets/testnet.json"), accel: await load("assets/testnet-accel.json") };
+  const total = ["real", "accel"].reduce((n, k) => n + (runs[k] ? Object.keys(runs[k].addr).filter((x) => x !== "TSLA" && x !== "AMZN").length : 0), 0);
+  const steps = ["real", "accel"].reduce((n, k) => n + (runs[k] ? runs[k].steps.filter((x) => x.desk !== "setup").length : 0), 0);
+  $("#ocMeta").innerHTML = `<div><b>${total}</b>contracts verified</div><div><b>${steps}</b>desk steps on chain</div><div><b>46630</b>chain id</div>`;
+  function show(k) {
+    const d = runs[k];
+    document.querySelectorAll("#ocTabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.run === k));
+    $("#ocNote").textContent = NOTE[k];
+    if (!d) { $("#ocLog").innerHTML = '<div class="oc-row"><time>Offline</time><p>This record could not be loaded.</p></div>'; $("#ocAddr").innerHTML = ""; return; }
+    const isDone = (desk) => [].concat(FIN[desk]).some((id) => d.done[id]);
+    const st = d.steps.filter((x) => x.desk !== "setup");
+    $("#ocLog").innerHTML = st.map((x) => `<div class="oc-row"><time><b>${DESK[x.desk]}</b>${et.format(new Date(x.at))} ET</time><p>${x.text}${x.txUrl ? `<br><a href="${x.txUrl}" target="_blank" rel="noopener">tx ${short(x.tx)}</a>` : ""}</p></div>`).join("")
+      + NEXT[k].filter(([desk]) => !isDone(desk)).map(([desk, t]) => `<div class="oc-row next"><time><b>${DESK[desk]}</b>Next</time><p>${t}</p></div>`).join("");
+    $("#ocAddr").innerHTML = Object.entries(d.addr).map(([n, a]) => `<li><a href="${d.chain.explorer}/address/${a}" target="_blank" rel="noopener">${label[n] || n}<span>${a.slice(0, 6)}…${a.slice(-4)}</span></a></li>`).join("");
+  }
+  $("#ocTabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show(b.dataset.run); });
+  show("real");
 })();
 
 /* weekend gap calculator: engine/data/backtest.json */

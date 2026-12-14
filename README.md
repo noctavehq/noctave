@@ -44,4 +44,21 @@ Real: the chain, every transaction, the testnet TSLA token, NYSE session times, 
 | HYPE perp key (mock) | [`0x87120f7F894a106bcD1e7ECAE7203F591C8dEE22`](https://explorer.testnet.chain.robinhood.com/address/0x87120f7F894a106bcD1e7ECAE7203F591C8dEE22) |
 | MarginEngine | [`0xbcE19F703C3252Ff73c580E72D5ebde2775c74ef`](https://explorer.testnet.chain.robinhood.com/address/0xbcE19F703C3252Ff73c580E72D5ebde2775c74ef) |
 
+### Accelerated run
+
+A second deployment runs Weekend Swap, Recall Relay and Freeze Lending through a full cycle in about an hour, on a test calendar with one 40-minute session, using the official testnet AMZN token and AMZN's real quotes. The contracts' own waits (30-minute print challenge, open + 15 min auction delay) are unchanged. Record: [`engine/data/testnet-accel.json`](engine/data/testnet-accel.json); script: `scripts/testnet-accel.cjs`.
+
+| Contract | Address |
+|---|---|
+| AMZN | [`0x5884aD2f920c162CFBbACc88C9C51AA75eC09E02`](https://explorer.testnet.chain.robinhood.com/address/0x5884aD2f920c162CFBbACc88C9C51AA75eC09E02) |
+| USDG | [`0x4a145d43dFb6518A379b473de27117f46D0DE39C`](https://explorer.testnet.chain.robinhood.com/address/0x4a145d43dFb6518A379b473de27117f46D0DE39C) |
+| MarkOracle | [`0xc923C2C8A4259BabBA4D638a1A9a0fc2D805cAe7`](https://explorer.testnet.chain.robinhood.com/address/0xc923C2C8A4259BabBA4D638a1A9a0fc2D805cAe7) |
+| TestCalendar | [`0xD6d815f76A45E9AbEDf76878b49799c9d65C7a1c`](https://explorer.testnet.chain.robinhood.com/address/0xD6d815f76A45E9AbEDf76878b49799c9d65C7a1c) |
+| OpeningPrintOracle | [`0x8d12f14c33c4d973Fa9b2615f86c13302CBB4131`](https://explorer.testnet.chain.robinhood.com/address/0x8d12f14c33c4d973Fa9b2615f86c13302CBB4131) |
+| WeekendSwap | [`0x8006876B557055Ecfb87c50f3f55db6179a1ECEa`](https://explorer.testnet.chain.robinhood.com/address/0x8006876B557055Ecfb87c50f3f55db6179a1ECEa) |
+| RecallRelay | [`0xb919A2838aab8651505FF124d8De69D66d7B6b15`](https://explorer.testnet.chain.robinhood.com/address/0xb919A2838aab8651505FF124d8De69D66d7B6b15) |
+| FreezeLending | [`0x6dd77Dde0684890d7C305baafEb2E58A8ad86Ac2`](https://explorer.testnet.chain.robinhood.com/address/0x6dd77Dde0684890d7C305baafEb2E58A8ad86Ac2) |
+| MockPerp | [`0x2b3f4d13dfe1Dd64052387141927679fb4047F1D`](https://explorer.testnet.chain.robinhood.com/address/0x2b3f4d13dfe1Dd64052387141927679fb4047F1D) |
+| FreezeVault | [`0xa59e83129F9E1ed23Bee8a69a488c02B9C6465Be`](https://explorer.testnet.chain.robinhood.com/address/0xa59e83129F9E1ed23Bee8a69a488c02B9C6465Be) |
+
 Research prototype. Testnet only: not on mainnet, not audited, not an offer of anything. Details and limits: [ENGINE.md](ENGINE.md).
