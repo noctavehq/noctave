@@ -31,9 +31,6 @@ Research prototype: 25 tests pass, contracts run on a local chain with mock toke
 - GitHub: https://github.com/noctavehq
 - Source: https://github.com/noctavehq/noctave
 
-## Location
-United States of America
-
 ## Colors
 - Vault navy #0d1526
 - Ivory #ece6d6
